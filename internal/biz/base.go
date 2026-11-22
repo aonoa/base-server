@@ -674,8 +674,43 @@ func (uc *BaseUsecase) CreateRouteMenuTree(ctx context.Context) (*pb.GetSysMenuL
 	}
 
 	res.Items = uc.CreateMenuTree(items)
+	normalizeRelativeActivePaths(res.Items, "")
 
 	return res, err
+}
+
+// normalizeRelativeActivePaths 将历史菜单中保存的相对 activePath 解析为前端路由的绝对路径。
+// 例如 /demos 下的菜单保存 activePath=antd 时，返回给前端的路由应使用 /demos/antd，
+// 否则侧边栏会拿相对路径与完整菜单路径比较，导致菜单无法高亮。
+func normalizeRelativeActivePaths(items []*pb.SysMenuListItem, parentPath string) {
+	for _, item := range items {
+		if item == nil {
+			continue
+		}
+
+		path := joinRoutePath(parentPath, item.GetPath())
+		if item.Meta != nil && item.Meta.ActivePath != nil {
+			activePath := *item.Meta.ActivePath
+			if activePath != "" && !strings.HasPrefix(activePath, "/") {
+				item.Meta.ActivePath = &path
+			}
+		}
+
+		normalizeRelativeActivePaths(item.Children, path)
+	}
+}
+
+func joinRoutePath(parentPath, path string) string {
+	if path == "" {
+		return parentPath
+	}
+	if strings.HasPrefix(path, "/") {
+		return path
+	}
+	if parentPath == "" {
+		return "/" + path
+	}
+	return strings.TrimRight(parentPath, "/") + "/" + strings.TrimLeft(path, "/")
 }
 
 // BuildMenuTree1 构造菜单树
