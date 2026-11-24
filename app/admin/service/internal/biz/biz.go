@@ -97,6 +97,7 @@ type AdminRepo interface {
 	ListServiceRegistries(context.Context) ([]*ent.ServiceRegistry, error)
 	ListProjectionSourceStatuses(context.Context) ([]*ent.ProjectionSourceStatus, error)
 	SaveProjectionSourceStatus(context.Context, authx.ProjectionStatus) error
+	ListAPIResourceKeys(context.Context) (map[string]struct{}, error)
 }
 
 type AdminUsecase struct {
@@ -1263,6 +1264,115 @@ func (uc *AdminUsecase) GetWalkRoute(ctx context.Context, selfItems ...tools.Wal
 	}
 	items = append(items, selfItems...)
 	return uc.buildWalkRouteReply(items), nil
+}
+
+func (uc *AdminUsecase) ListUnregisteredWalkRoutes(ctx context.Context, selfItems ...tools.WalkRouteItem) (*v1.ListUnregisteredWalkRoutesReply, error) {
+	routes, err := uc.GetWalkRoute(ctx, selfItems...)
+	if err != nil {
+		return nil, err
+	}
+	registered, err := uc.repo.ListAPIResourceKeys(ctx)
+	if err != nil {
+		return nil, err
+	}
+	registries, err := uc.repo.ListServiceRegistries(ctx)
+	if err != nil {
+		return nil, err
+	}
+	prefixes := make([]apiServicePrefix, 0, len(registries))
+	for _, item := range registries {
+		if item == nil || !item.Status || item.HTTPPrefix == "" || item.HTTPPrefix == "/" {
+			continue
+		}
+		prefixes = append(prefixes, apiServicePrefix{
+			prefix: item.HTTPPrefix,
+			module: item.ServiceCode,
+			label:  item.ServiceName,
+		})
+	}
+	sort.Slice(prefixes, func(i, j int) bool { return len(prefixes[i].prefix) > len(prefixes[j].prefix) })
+
+	seen := make(map[string]struct{}, len(routes.Items))
+	items := make([]*v1.UnregisteredWalkRouteItem, 0)
+	for _, route := range routes.Items {
+		if route == nil {
+			continue
+		}
+		path := normalizeWalkRoutePath(route.Url)
+		method := strings.ToUpper(strings.TrimSpace(route.Method))
+		if path == "" || method == "" || isInternalWalkRoute(path) {
+			continue
+		}
+		key := apiResourceKey(path, method)
+		if _, ok := registered[key]; ok {
+			continue
+		}
+		if _, ok := seen[key]; ok {
+			continue
+		}
+		seen[key] = struct{}{}
+		module, moduleDescription := resolveAPIModule(path, prefixes)
+		items = append(items, &v1.UnregisteredWalkRouteItem{
+			Path:              path,
+			Method:            method,
+			Description:       buildWalkRouteDescription(path, method),
+			Module:            module,
+			ModuleDescription: moduleDescription,
+		})
+	}
+	sort.Slice(items, func(i, j int) bool {
+		if items[i].Path == items[j].Path {
+			return items[i].Method < items[j].Method
+		}
+		return items[i].Path < items[j].Path
+	})
+	return &v1.ListUnregisteredWalkRoutesReply{Items: items, Total: int64(len(items))}, nil
+}
+
+type apiServicePrefix struct {
+	prefix string
+	module string
+	label  string
+}
+
+func apiResourceKey(path, method string) string {
+	return strings.ToUpper(strings.TrimSpace(method)) + "\x00" + normalizeWalkRoutePath(path)
+}
+
+func normalizeWalkRoutePath(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	segments := strings.Split(path, "/")
+	for i, segment := range segments {
+		if strings.HasPrefix(segment, ":") && len(segment) > 1 {
+			segments[i] = "{" + segment[1:] + "}"
+		}
+	}
+	return strings.Join(segments, "/")
+}
+
+func isInternalWalkRoute(path string) bool {
+	for _, prefix := range []string{"/debug/", "/metrics", "/health", "/ready", "/live", "/admin-api/v1/walk-routes/unregistered"} {
+		if strings.HasPrefix(path, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+func resolveAPIModule(path string, prefixes []apiServicePrefix) (string, string) {
+	for _, item := range prefixes {
+		if strings.HasPrefix(path, item.prefix+"/") || path == item.prefix {
+			return item.module, item.label
+		}
+	}
+	return "", ""
+}
+
+func buildWalkRouteDescription(path, method string) string {
+	return method + " " + path
 }
 
 func (uc *AdminUsecase) ListSelfWalkRoute(_ context.Context, items []tools.WalkRouteItem) ([]tools.WalkRouteItem, error) {

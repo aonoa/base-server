@@ -976,6 +976,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.admin.service.v1.GetWalkRouteReply'
+    /admin-api/v1/walk-routes/unregistered:
+        get:
+            tags:
+                - AdminService
+            operationId: AdminService_ListUnregisteredWalkRoutes
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.admin.service.v1.ListUnregisteredWalkRoutesReply'
     /auth-api/v1/access-codes:
         get:
             tags:
@@ -1653,6 +1665,15 @@ components:
             properties:
                 data:
                     type: boolean
+        api.admin.service.v1.ListUnregisteredWalkRoutesReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.service.v1.UnregisteredWalkRouteItem'
+                total:
+                    type: string
         api.admin.service.v1.ListUserRoleBindingsReply:
             type: object
             properties:
@@ -2003,6 +2024,21 @@ components:
                     items:
                         $ref: '#/components/schemas/api.admin.service.v1.SysMenuListItem'
                 createTime:
+                    type: string
+        api.admin.service.v1.UnregisteredWalkRouteItem:
+            type: object
+            properties:
+                path:
+                    type: string
+                method:
+                    type: string
+                description:
+                    type: string
+                module:
+                    type: string
+                moduleDescription:
+                    type: string
+                resourcesGroup:
                     type: string
         api.admin.service.v1.UserDeptBindingItem:
             type: object

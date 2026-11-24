@@ -1594,6 +1594,36 @@ func (r *adminRepo) GetApiList(ctx context.Context, req *v1.GetApiPageParams) ([
 	return list, int64(count), nil
 }
 
+func (r *adminRepo) ListAPIResourceKeys(ctx context.Context) (map[string]struct{}, error) {
+	list, err := r.data.db.ApiResources.Query().Select(apiresources.FieldPath, apiresources.FieldMethod).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	keys := make(map[string]struct{}, len(list))
+	for _, item := range list {
+		keys[apiResourceKey(item.Path, item.Method)] = struct{}{}
+	}
+	return keys, nil
+}
+
+func apiResourceKey(path, method string) string {
+	return strings.ToUpper(strings.TrimSpace(method)) + "\x00" + normalizeAPIPath(path)
+}
+
+func normalizeAPIPath(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	segments := strings.Split(path, "/")
+	for i, segment := range segments {
+		if strings.HasPrefix(segment, ":") && len(segment) > 1 {
+			segments[i] = "{" + segment[1:] + "}"
+		}
+	}
+	return strings.Join(segments, "/")
+}
+
 func (r *adminRepo) GetApi(ctx context.Context, id string) (*ent.ApiResources, error) {
 	return r.data.db.ApiResources.Query().Where(apiresources.IDEQ(id)).First(ctx)
 }

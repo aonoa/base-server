@@ -114,7 +114,21 @@ HTTP 方法，例如：
 5. 触发权限投影同步。
 6. 如果前端调用该接口，同步 OpenAPI 和生成客户端。
 
-## 7. 已移除内容
+## 7. 同步路由
+
+API 管理页的“同步路由”基于 `GET /admin-api/v1/walk-routes/unregistered`，用于从各服务 `walk-routes` 汇总结果中发现尚未进入 `sys_api_resources` 的接口。
+
+同步流程只负责发现和预填，不会自动授权：
+
+1. `admin` 聚合 `auth`、`user`、`common` 和自身的 HTTP 路由。
+2. 路由变量统一归一化为 `{id}` 形式，并按 `path + method` 与 `sys_api_resources` 对账。
+3. 过滤 `/debug/*`、`/metrics`、`/health`、`/ready`、`/live` 和同步接口自身等内部路由。
+4. 根据 `sys_service_registry.http_prefix` 预填 `module` 和 `module_description`，描述预填为 `METHOD path`。
+5. 前端只登记用户勾选且已补充 `resources_group` 的路由，逐条调用 `AddApi`，由后端写入 API 目录并触发 `admin -> auth` 投影。
+
+`resources_group` 是授权主数据，必须由维护人员确认，不能从路由或服务前缀自动推导。
+
+## 8. 已移除内容
 
 以下内容不再属于当前设计：
 

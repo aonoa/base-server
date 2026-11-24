@@ -1911,6 +1911,142 @@ func (x *GetApiListByPageReply) GetTotal() int64 {
 	return 0
 }
 
+type UnregisteredWalkRouteItem struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Path              string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Method            string                 `protobuf:"bytes,2,opt,name=method,proto3" json:"method,omitempty"`
+	Description       string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Module            string                 `protobuf:"bytes,4,opt,name=module,proto3" json:"module,omitempty"`
+	ModuleDescription string                 `protobuf:"bytes,5,opt,name=module_description,json=moduleDescription,proto3" json:"module_description,omitempty"`
+	ResourcesGroup    string                 `protobuf:"bytes,6,opt,name=resources_group,json=resourcesGroup,proto3" json:"resources_group,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UnregisteredWalkRouteItem) Reset() {
+	*x = UnregisteredWalkRouteItem{}
+	mi := &file_admin_service_v1_admin_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnregisteredWalkRouteItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnregisteredWalkRouteItem) ProtoMessage() {}
+
+func (x *UnregisteredWalkRouteItem) ProtoReflect() protoreflect.Message {
+	mi := &file_admin_service_v1_admin_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnregisteredWalkRouteItem.ProtoReflect.Descriptor instead.
+func (*UnregisteredWalkRouteItem) Descriptor() ([]byte, []int) {
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *UnregisteredWalkRouteItem) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *UnregisteredWalkRouteItem) GetMethod() string {
+	if x != nil {
+		return x.Method
+	}
+	return ""
+}
+
+func (x *UnregisteredWalkRouteItem) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *UnregisteredWalkRouteItem) GetModule() string {
+	if x != nil {
+		return x.Module
+	}
+	return ""
+}
+
+func (x *UnregisteredWalkRouteItem) GetModuleDescription() string {
+	if x != nil {
+		return x.ModuleDescription
+	}
+	return ""
+}
+
+func (x *UnregisteredWalkRouteItem) GetResourcesGroup() string {
+	if x != nil {
+		return x.ResourcesGroup
+	}
+	return ""
+}
+
+type ListUnregisteredWalkRoutesReply struct {
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Items         []*UnregisteredWalkRouteItem `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         int64                        `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUnregisteredWalkRoutesReply) Reset() {
+	*x = ListUnregisteredWalkRoutesReply{}
+	mi := &file_admin_service_v1_admin_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUnregisteredWalkRoutesReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUnregisteredWalkRoutesReply) ProtoMessage() {}
+
+func (x *ListUnregisteredWalkRoutesReply) ProtoReflect() protoreflect.Message {
+	mi := &file_admin_service_v1_admin_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUnregisteredWalkRoutesReply.ProtoReflect.Descriptor instead.
+func (*ListUnregisteredWalkRoutesReply) Descriptor() ([]byte, []int) {
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ListUnregisteredWalkRoutesReply) GetItems() []*UnregisteredWalkRouteItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListUnregisteredWalkRoutesReply) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 type DeleteApi struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1920,7 +2056,7 @@ type DeleteApi struct {
 
 func (x *DeleteApi) Reset() {
 	*x = DeleteApi{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[28]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1932,7 +2068,7 @@ func (x *DeleteApi) String() string {
 func (*DeleteApi) ProtoMessage() {}
 
 func (x *DeleteApi) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[28]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1945,7 +2081,7 @@ func (x *DeleteApi) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteApi.ProtoReflect.Descriptor instead.
 func (*DeleteApi) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{28}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DeleteApi) GetId() string {
@@ -1970,7 +2106,7 @@ type GetResourcePageParams struct {
 
 func (x *GetResourcePageParams) Reset() {
 	*x = GetResourcePageParams{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[29]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1982,7 +2118,7 @@ func (x *GetResourcePageParams) String() string {
 func (*GetResourcePageParams) ProtoMessage() {}
 
 func (x *GetResourcePageParams) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[29]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1995,7 +2131,7 @@ func (x *GetResourcePageParams) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResourcePageParams.ProtoReflect.Descriptor instead.
 func (*GetResourcePageParams) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{29}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetResourcePageParams) GetCurrentPage() int64 {
@@ -2061,7 +2197,7 @@ type ResourceListItem struct {
 
 func (x *ResourceListItem) Reset() {
 	*x = ResourceListItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[30]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2073,7 +2209,7 @@ func (x *ResourceListItem) String() string {
 func (*ResourceListItem) ProtoMessage() {}
 
 func (x *ResourceListItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[30]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2086,7 +2222,7 @@ func (x *ResourceListItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceListItem.ProtoReflect.Descriptor instead.
 func (*ResourceListItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{30}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ResourceListItem) GetId() string {
@@ -2141,7 +2277,7 @@ type GetResourceListByPageReply struct {
 
 func (x *GetResourceListByPageReply) Reset() {
 	*x = GetResourceListByPageReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[31]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2153,7 +2289,7 @@ func (x *GetResourceListByPageReply) String() string {
 func (*GetResourceListByPageReply) ProtoMessage() {}
 
 func (x *GetResourceListByPageReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[31]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2166,7 +2302,7 @@ func (x *GetResourceListByPageReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResourceListByPageReply.ProtoReflect.Descriptor instead.
 func (*GetResourceListByPageReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{31}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GetResourceListByPageReply) GetItems() []*ResourceListItem {
@@ -2192,7 +2328,7 @@ type DeleteResource struct {
 
 func (x *DeleteResource) Reset() {
 	*x = DeleteResource{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[32]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2204,7 +2340,7 @@ func (x *DeleteResource) String() string {
 func (*DeleteResource) ProtoMessage() {}
 
 func (x *DeleteResource) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[32]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2217,7 +2353,7 @@ func (x *DeleteResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteResource.ProtoReflect.Descriptor instead.
 func (*DeleteResource) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{32}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *DeleteResource) GetId() string {
@@ -2239,7 +2375,7 @@ type AuthRoleResourceItem struct {
 
 func (x *AuthRoleResourceItem) Reset() {
 	*x = AuthRoleResourceItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[33]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2251,7 +2387,7 @@ func (x *AuthRoleResourceItem) String() string {
 func (*AuthRoleResourceItem) ProtoMessage() {}
 
 func (x *AuthRoleResourceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[33]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2264,7 +2400,7 @@ func (x *AuthRoleResourceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleResourceItem.ProtoReflect.Descriptor instead.
 func (*AuthRoleResourceItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{33}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *AuthRoleResourceItem) GetId() string {
@@ -2310,7 +2446,7 @@ type AuthRoleItem struct {
 
 func (x *AuthRoleItem) Reset() {
 	*x = AuthRoleItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[34]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2322,7 +2458,7 @@ func (x *AuthRoleItem) String() string {
 func (*AuthRoleItem) ProtoMessage() {}
 
 func (x *AuthRoleItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[34]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2335,7 +2471,7 @@ func (x *AuthRoleItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRoleItem.ProtoReflect.Descriptor instead.
 func (*AuthRoleItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{34}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *AuthRoleItem) GetId() int64 {
@@ -2396,7 +2532,7 @@ type GetAuthRoleCatalogReply struct {
 
 func (x *GetAuthRoleCatalogReply) Reset() {
 	*x = GetAuthRoleCatalogReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[35]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2408,7 +2544,7 @@ func (x *GetAuthRoleCatalogReply) String() string {
 func (*GetAuthRoleCatalogReply) ProtoMessage() {}
 
 func (x *GetAuthRoleCatalogReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[35]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2421,7 +2557,7 @@ func (x *GetAuthRoleCatalogReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAuthRoleCatalogReply.ProtoReflect.Descriptor instead.
 func (*GetAuthRoleCatalogReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{35}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetAuthRoleCatalogReply) GetItems() []*AuthRoleItem {
@@ -2446,7 +2582,7 @@ type AuthApiItem struct {
 
 func (x *AuthApiItem) Reset() {
 	*x = AuthApiItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[36]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2458,7 +2594,7 @@ func (x *AuthApiItem) String() string {
 func (*AuthApiItem) ProtoMessage() {}
 
 func (x *AuthApiItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[36]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2471,7 +2607,7 @@ func (x *AuthApiItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthApiItem.ProtoReflect.Descriptor instead.
 func (*AuthApiItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{36}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *AuthApiItem) GetId() string {
@@ -2532,7 +2668,7 @@ type GetAuthApiCatalogReply struct {
 
 func (x *GetAuthApiCatalogReply) Reset() {
 	*x = GetAuthApiCatalogReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[37]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2544,7 +2680,7 @@ func (x *GetAuthApiCatalogReply) String() string {
 func (*GetAuthApiCatalogReply) ProtoMessage() {}
 
 func (x *GetAuthApiCatalogReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[37]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2557,7 +2693,7 @@ func (x *GetAuthApiCatalogReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAuthApiCatalogReply.ProtoReflect.Descriptor instead.
 func (*GetAuthApiCatalogReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{37}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GetAuthApiCatalogReply) GetItems() []*AuthApiItem {
@@ -2576,7 +2712,7 @@ type GetAuthRoleRequest struct {
 
 func (x *GetAuthRoleRequest) Reset() {
 	*x = GetAuthRoleRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[38]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2588,7 +2724,7 @@ func (x *GetAuthRoleRequest) String() string {
 func (*GetAuthRoleRequest) ProtoMessage() {}
 
 func (x *GetAuthRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[38]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2601,7 +2737,7 @@ func (x *GetAuthRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAuthRoleRequest.ProtoReflect.Descriptor instead.
 func (*GetAuthRoleRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{38}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *GetAuthRoleRequest) GetId() int64 {
@@ -2620,7 +2756,7 @@ type ResolveRoleValuesRequest struct {
 
 func (x *ResolveRoleValuesRequest) Reset() {
 	*x = ResolveRoleValuesRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[39]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2632,7 +2768,7 @@ func (x *ResolveRoleValuesRequest) String() string {
 func (*ResolveRoleValuesRequest) ProtoMessage() {}
 
 func (x *ResolveRoleValuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[39]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2645,7 +2781,7 @@ func (x *ResolveRoleValuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveRoleValuesRequest.ProtoReflect.Descriptor instead.
 func (*ResolveRoleValuesRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{39}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ResolveRoleValuesRequest) GetRoleIds() []int64 {
@@ -2665,7 +2801,7 @@ type ResolveRoleValueItem struct {
 
 func (x *ResolveRoleValueItem) Reset() {
 	*x = ResolveRoleValueItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[40]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2677,7 +2813,7 @@ func (x *ResolveRoleValueItem) String() string {
 func (*ResolveRoleValueItem) ProtoMessage() {}
 
 func (x *ResolveRoleValueItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[40]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2690,7 +2826,7 @@ func (x *ResolveRoleValueItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveRoleValueItem.ProtoReflect.Descriptor instead.
 func (*ResolveRoleValueItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{40}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ResolveRoleValueItem) GetRoleId() int64 {
@@ -2716,7 +2852,7 @@ type ResolveRoleValuesReply struct {
 
 func (x *ResolveRoleValuesReply) Reset() {
 	*x = ResolveRoleValuesReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[41]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2728,7 +2864,7 @@ func (x *ResolveRoleValuesReply) String() string {
 func (*ResolveRoleValuesReply) ProtoMessage() {}
 
 func (x *ResolveRoleValuesReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[41]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2741,7 +2877,7 @@ func (x *ResolveRoleValuesReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveRoleValuesReply.ProtoReflect.Descriptor instead.
 func (*ResolveRoleValuesReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{41}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ResolveRoleValuesReply) GetItems() []*ResolveRoleValueItem {
@@ -2761,7 +2897,7 @@ type GetUserRoleBindingRequest struct {
 
 func (x *GetUserRoleBindingRequest) Reset() {
 	*x = GetUserRoleBindingRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[42]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2773,7 +2909,7 @@ func (x *GetUserRoleBindingRequest) String() string {
 func (*GetUserRoleBindingRequest) ProtoMessage() {}
 
 func (x *GetUserRoleBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[42]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2786,7 +2922,7 @@ func (x *GetUserRoleBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRoleBindingRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRoleBindingRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{42}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *GetUserRoleBindingRequest) GetUserId() string {
@@ -2813,7 +2949,7 @@ type ListOrganizationMemberUserIdsRequest struct {
 
 func (x *ListOrganizationMemberUserIdsRequest) Reset() {
 	*x = ListOrganizationMemberUserIdsRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[43]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2825,7 +2961,7 @@ func (x *ListOrganizationMemberUserIdsRequest) String() string {
 func (*ListOrganizationMemberUserIdsRequest) ProtoMessage() {}
 
 func (x *ListOrganizationMemberUserIdsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[43]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2838,7 +2974,7 @@ func (x *ListOrganizationMemberUserIdsRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ListOrganizationMemberUserIdsRequest.ProtoReflect.Descriptor instead.
 func (*ListOrganizationMemberUserIdsRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{43}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListOrganizationMemberUserIdsRequest) GetOrganizationId() string {
@@ -2865,7 +3001,7 @@ type ListOrganizationMemberUserIdsReply struct {
 
 func (x *ListOrganizationMemberUserIdsReply) Reset() {
 	*x = ListOrganizationMemberUserIdsReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[44]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2877,7 +3013,7 @@ func (x *ListOrganizationMemberUserIdsReply) String() string {
 func (*ListOrganizationMemberUserIdsReply) ProtoMessage() {}
 
 func (x *ListOrganizationMemberUserIdsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[44]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2890,7 +3026,7 @@ func (x *ListOrganizationMemberUserIdsReply) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListOrganizationMemberUserIdsReply.ProtoReflect.Descriptor instead.
 func (*ListOrganizationMemberUserIdsReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{44}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ListOrganizationMemberUserIdsReply) GetOrganizationId() string {
@@ -2922,7 +3058,7 @@ type UserRoleBindingItem struct {
 
 func (x *UserRoleBindingItem) Reset() {
 	*x = UserRoleBindingItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[45]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2934,7 +3070,7 @@ func (x *UserRoleBindingItem) String() string {
 func (*UserRoleBindingItem) ProtoMessage() {}
 
 func (x *UserRoleBindingItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[45]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2947,7 +3083,7 @@ func (x *UserRoleBindingItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserRoleBindingItem.ProtoReflect.Descriptor instead.
 func (*UserRoleBindingItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{45}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *UserRoleBindingItem) GetId() string {
@@ -3008,7 +3144,7 @@ type ListUserRoleBindingsReply struct {
 
 func (x *ListUserRoleBindingsReply) Reset() {
 	*x = ListUserRoleBindingsReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[46]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3020,7 +3156,7 @@ func (x *ListUserRoleBindingsReply) String() string {
 func (*ListUserRoleBindingsReply) ProtoMessage() {}
 
 func (x *ListUserRoleBindingsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[46]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3033,7 +3169,7 @@ func (x *ListUserRoleBindingsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserRoleBindingsReply.ProtoReflect.Descriptor instead.
 func (*ListUserRoleBindingsReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{46}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ListUserRoleBindingsReply) GetItems() []*UserRoleBindingItem {
@@ -3053,7 +3189,7 @@ type DeleteUserRoleBindingRequest struct {
 
 func (x *DeleteUserRoleBindingRequest) Reset() {
 	*x = DeleteUserRoleBindingRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[47]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3065,7 +3201,7 @@ func (x *DeleteUserRoleBindingRequest) String() string {
 func (*DeleteUserRoleBindingRequest) ProtoMessage() {}
 
 func (x *DeleteUserRoleBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[47]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3078,7 +3214,7 @@ func (x *DeleteUserRoleBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserRoleBindingRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserRoleBindingRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{47}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DeleteUserRoleBindingRequest) GetUserId() string {
@@ -3105,7 +3241,7 @@ type GetUserDeptBindingRequest struct {
 
 func (x *GetUserDeptBindingRequest) Reset() {
 	*x = GetUserDeptBindingRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[48]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3117,7 +3253,7 @@ func (x *GetUserDeptBindingRequest) String() string {
 func (*GetUserDeptBindingRequest) ProtoMessage() {}
 
 func (x *GetUserDeptBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[48]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3130,7 +3266,7 @@ func (x *GetUserDeptBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserDeptBindingRequest.ProtoReflect.Descriptor instead.
 func (*GetUserDeptBindingRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{48}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *GetUserDeptBindingRequest) GetUserId() string {
@@ -3162,7 +3298,7 @@ type UserDeptBindingItem struct {
 
 func (x *UserDeptBindingItem) Reset() {
 	*x = UserDeptBindingItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[49]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3174,7 +3310,7 @@ func (x *UserDeptBindingItem) String() string {
 func (*UserDeptBindingItem) ProtoMessage() {}
 
 func (x *UserDeptBindingItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[49]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3187,7 +3323,7 @@ func (x *UserDeptBindingItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserDeptBindingItem.ProtoReflect.Descriptor instead.
 func (*UserDeptBindingItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{49}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *UserDeptBindingItem) GetId() string {
@@ -3249,7 +3385,7 @@ type DeleteUserDeptBindingRequest struct {
 
 func (x *DeleteUserDeptBindingRequest) Reset() {
 	*x = DeleteUserDeptBindingRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[50]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3261,7 +3397,7 @@ func (x *DeleteUserDeptBindingRequest) String() string {
 func (*DeleteUserDeptBindingRequest) ProtoMessage() {}
 
 func (x *DeleteUserDeptBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[50]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3274,7 +3410,7 @@ func (x *DeleteUserDeptBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserDeptBindingRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserDeptBindingRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{50}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *DeleteUserDeptBindingRequest) GetUserId() string {
@@ -3301,7 +3437,7 @@ type MenuParams struct {
 
 func (x *MenuParams) Reset() {
 	*x = MenuParams{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[51]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3313,7 +3449,7 @@ func (x *MenuParams) String() string {
 func (*MenuParams) ProtoMessage() {}
 
 func (x *MenuParams) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[51]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3326,7 +3462,7 @@ func (x *MenuParams) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MenuParams.ProtoReflect.Descriptor instead.
 func (*MenuParams) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{51}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *MenuParams) GetMenuName() string {
@@ -3375,7 +3511,7 @@ type Meta struct {
 
 func (x *Meta) Reset() {
 	*x = Meta{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[52]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3387,7 +3523,7 @@ func (x *Meta) String() string {
 func (*Meta) ProtoMessage() {}
 
 func (x *Meta) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[52]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3400,7 +3536,7 @@ func (x *Meta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Meta.ProtoReflect.Descriptor instead.
 func (*Meta) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{52}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *Meta) GetOrder() int64 {
@@ -3591,7 +3727,7 @@ type SysMenuListItem struct {
 
 func (x *SysMenuListItem) Reset() {
 	*x = SysMenuListItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[53]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3603,7 +3739,7 @@ func (x *SysMenuListItem) String() string {
 func (*SysMenuListItem) ProtoMessage() {}
 
 func (x *SysMenuListItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[53]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3616,7 +3752,7 @@ func (x *SysMenuListItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SysMenuListItem.ProtoReflect.Descriptor instead.
 func (*SysMenuListItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{53}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *SysMenuListItem) GetId() int32 {
@@ -3713,7 +3849,7 @@ type GetSysMenuListReply struct {
 
 func (x *GetSysMenuListReply) Reset() {
 	*x = GetSysMenuListReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[54]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3725,7 +3861,7 @@ func (x *GetSysMenuListReply) String() string {
 func (*GetSysMenuListReply) ProtoMessage() {}
 
 func (x *GetSysMenuListReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[54]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3738,7 +3874,7 @@ func (x *GetSysMenuListReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysMenuListReply.ProtoReflect.Descriptor instead.
 func (*GetSysMenuListReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{54}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetSysMenuListReply) GetItems() []*SysMenuListItem {
@@ -3775,7 +3911,7 @@ type CurrentUserMenuItem struct {
 
 func (x *CurrentUserMenuItem) Reset() {
 	*x = CurrentUserMenuItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[55]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3787,7 +3923,7 @@ func (x *CurrentUserMenuItem) String() string {
 func (*CurrentUserMenuItem) ProtoMessage() {}
 
 func (x *CurrentUserMenuItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[55]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3800,7 +3936,7 @@ func (x *CurrentUserMenuItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurrentUserMenuItem.ProtoReflect.Descriptor instead.
 func (*CurrentUserMenuItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{55}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *CurrentUserMenuItem) GetId() int32 {
@@ -3896,7 +4032,7 @@ type GetCurrentUserMenusReply struct {
 
 func (x *GetCurrentUserMenusReply) Reset() {
 	*x = GetCurrentUserMenusReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[56]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3908,7 +4044,7 @@ func (x *GetCurrentUserMenusReply) String() string {
 func (*GetCurrentUserMenusReply) ProtoMessage() {}
 
 func (x *GetCurrentUserMenusReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[56]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3921,7 +4057,7 @@ func (x *GetCurrentUserMenusReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentUserMenusReply.ProtoReflect.Descriptor instead.
 func (*GetCurrentUserMenusReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{56}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetCurrentUserMenusReply) GetItems() []*CurrentUserMenuItem {
@@ -3950,7 +4086,7 @@ type MenuRecord struct {
 
 func (x *MenuRecord) Reset() {
 	*x = MenuRecord{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[57]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3962,7 +4098,7 @@ func (x *MenuRecord) String() string {
 func (*MenuRecord) ProtoMessage() {}
 
 func (x *MenuRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[57]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3975,7 +4111,7 @@ func (x *MenuRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MenuRecord.ProtoReflect.Descriptor instead.
 func (*MenuRecord) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{57}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *MenuRecord) GetId() int32 {
@@ -4064,7 +4200,7 @@ type ListMenusReply struct {
 
 func (x *ListMenusReply) Reset() {
 	*x = ListMenusReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[58]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4076,7 +4212,7 @@ func (x *ListMenusReply) String() string {
 func (*ListMenusReply) ProtoMessage() {}
 
 func (x *ListMenusReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[58]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4089,7 +4225,7 @@ func (x *ListMenusReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMenusReply.ProtoReflect.Descriptor instead.
 func (*ListMenusReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{58}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ListMenusReply) GetItems() []*MenuRecord {
@@ -4109,7 +4245,7 @@ type WalkRouteItem struct {
 
 func (x *WalkRouteItem) Reset() {
 	*x = WalkRouteItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[59]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4121,7 +4257,7 @@ func (x *WalkRouteItem) String() string {
 func (*WalkRouteItem) ProtoMessage() {}
 
 func (x *WalkRouteItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[59]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4134,7 +4270,7 @@ func (x *WalkRouteItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkRouteItem.ProtoReflect.Descriptor instead.
 func (*WalkRouteItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{59}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *WalkRouteItem) GetUrl() string {
@@ -4160,7 +4296,7 @@ type GetWalkRouteReply struct {
 
 func (x *GetWalkRouteReply) Reset() {
 	*x = GetWalkRouteReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[60]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4172,7 +4308,7 @@ func (x *GetWalkRouteReply) String() string {
 func (*GetWalkRouteReply) ProtoMessage() {}
 
 func (x *GetWalkRouteReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[60]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4185,7 +4321,7 @@ func (x *GetWalkRouteReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWalkRouteReply.ProtoReflect.Descriptor instead.
 func (*GetWalkRouteReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{60}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GetWalkRouteReply) GetItems() []*WalkRouteItem {
@@ -4205,7 +4341,7 @@ type IsMenuNameExistsRequest struct {
 
 func (x *IsMenuNameExistsRequest) Reset() {
 	*x = IsMenuNameExistsRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[61]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4217,7 +4353,7 @@ func (x *IsMenuNameExistsRequest) String() string {
 func (*IsMenuNameExistsRequest) ProtoMessage() {}
 
 func (x *IsMenuNameExistsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[61]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4230,7 +4366,7 @@ func (x *IsMenuNameExistsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IsMenuNameExistsRequest.ProtoReflect.Descriptor instead.
 func (*IsMenuNameExistsRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{61}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *IsMenuNameExistsRequest) GetId() int64 {
@@ -4256,7 +4392,7 @@ type IsMenuNameExistsReply struct {
 
 func (x *IsMenuNameExistsReply) Reset() {
 	*x = IsMenuNameExistsReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[62]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4268,7 +4404,7 @@ func (x *IsMenuNameExistsReply) String() string {
 func (*IsMenuNameExistsReply) ProtoMessage() {}
 
 func (x *IsMenuNameExistsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[62]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4281,7 +4417,7 @@ func (x *IsMenuNameExistsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IsMenuNameExistsReply.ProtoReflect.Descriptor instead.
 func (*IsMenuNameExistsReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{62}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *IsMenuNameExistsReply) GetData() bool {
@@ -4301,7 +4437,7 @@ type IsMenuPathExistsRequest struct {
 
 func (x *IsMenuPathExistsRequest) Reset() {
 	*x = IsMenuPathExistsRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[63]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4313,7 +4449,7 @@ func (x *IsMenuPathExistsRequest) String() string {
 func (*IsMenuPathExistsRequest) ProtoMessage() {}
 
 func (x *IsMenuPathExistsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[63]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4326,7 +4462,7 @@ func (x *IsMenuPathExistsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IsMenuPathExistsRequest.ProtoReflect.Descriptor instead.
 func (*IsMenuPathExistsRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{63}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *IsMenuPathExistsRequest) GetId() int64 {
@@ -4352,7 +4488,7 @@ type IsMenuPathExistsReply struct {
 
 func (x *IsMenuPathExistsReply) Reset() {
 	*x = IsMenuPathExistsReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[64]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4364,7 +4500,7 @@ func (x *IsMenuPathExistsReply) String() string {
 func (*IsMenuPathExistsReply) ProtoMessage() {}
 
 func (x *IsMenuPathExistsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[64]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4377,7 +4513,7 @@ func (x *IsMenuPathExistsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IsMenuPathExistsReply.ProtoReflect.Descriptor instead.
 func (*IsMenuPathExistsReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{64}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *IsMenuPathExistsReply) GetData() bool {
@@ -4396,7 +4532,7 @@ type DeleteMenuRequest struct {
 
 func (x *DeleteMenuRequest) Reset() {
 	*x = DeleteMenuRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[65]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4408,7 +4544,7 @@ func (x *DeleteMenuRequest) String() string {
 func (*DeleteMenuRequest) ProtoMessage() {}
 
 func (x *DeleteMenuRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[65]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4421,7 +4557,7 @@ func (x *DeleteMenuRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMenuRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMenuRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{65}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *DeleteMenuRequest) GetId() int64 {
@@ -4448,7 +4584,7 @@ type ServiceRegistryItem struct {
 
 func (x *ServiceRegistryItem) Reset() {
 	*x = ServiceRegistryItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[66]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4460,7 +4596,7 @@ func (x *ServiceRegistryItem) String() string {
 func (*ServiceRegistryItem) ProtoMessage() {}
 
 func (x *ServiceRegistryItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[66]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4473,7 +4609,7 @@ func (x *ServiceRegistryItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServiceRegistryItem.ProtoReflect.Descriptor instead.
 func (*ServiceRegistryItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{66}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ServiceRegistryItem) GetId() string {
@@ -4549,7 +4685,7 @@ type GetServiceRegistryListReply struct {
 
 func (x *GetServiceRegistryListReply) Reset() {
 	*x = GetServiceRegistryListReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[67]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4561,7 +4697,7 @@ func (x *GetServiceRegistryListReply) String() string {
 func (*GetServiceRegistryListReply) ProtoMessage() {}
 
 func (x *GetServiceRegistryListReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[67]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4574,7 +4710,7 @@ func (x *GetServiceRegistryListReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServiceRegistryListReply.ProtoReflect.Descriptor instead.
 func (*GetServiceRegistryListReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{67}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *GetServiceRegistryListReply) GetItems() []*ServiceRegistryItem {
@@ -4608,7 +4744,7 @@ type ProjectionSourceStatusItem struct {
 
 func (x *ProjectionSourceStatusItem) Reset() {
 	*x = ProjectionSourceStatusItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[68]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4620,7 +4756,7 @@ func (x *ProjectionSourceStatusItem) String() string {
 func (*ProjectionSourceStatusItem) ProtoMessage() {}
 
 func (x *ProjectionSourceStatusItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[68]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4633,7 +4769,7 @@ func (x *ProjectionSourceStatusItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectionSourceStatusItem.ProtoReflect.Descriptor instead.
 func (*ProjectionSourceStatusItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{68}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *ProjectionSourceStatusItem) GetId() string {
@@ -4709,7 +4845,7 @@ type GetProjectionSourceStatusListReply struct {
 
 func (x *GetProjectionSourceStatusListReply) Reset() {
 	*x = GetProjectionSourceStatusListReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[69]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4721,7 +4857,7 @@ func (x *GetProjectionSourceStatusListReply) String() string {
 func (*GetProjectionSourceStatusListReply) ProtoMessage() {}
 
 func (x *GetProjectionSourceStatusListReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[69]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4734,7 +4870,7 @@ func (x *GetProjectionSourceStatusListReply) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetProjectionSourceStatusListReply.ProtoReflect.Descriptor instead.
 func (*GetProjectionSourceStatusListReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{69}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *GetProjectionSourceStatusListReply) GetItems() []*ProjectionSourceStatusItem {
@@ -4779,7 +4915,7 @@ type CreateSysLogRequest struct {
 
 func (x *CreateSysLogRequest) Reset() {
 	*x = CreateSysLogRequest{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[70]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4791,7 +4927,7 @@ func (x *CreateSysLogRequest) String() string {
 func (*CreateSysLogRequest) ProtoMessage() {}
 
 func (x *CreateSysLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[70]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4804,7 +4940,7 @@ func (x *CreateSysLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSysLogRequest.ProtoReflect.Descriptor instead.
 func (*CreateSysLogRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{70}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *CreateSysLogRequest) GetUserId() string {
@@ -4969,7 +5105,7 @@ type GetSysLogListParams struct {
 
 func (x *GetSysLogListParams) Reset() {
 	*x = GetSysLogListParams{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[71]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4981,7 +5117,7 @@ func (x *GetSysLogListParams) String() string {
 func (*GetSysLogListParams) ProtoMessage() {}
 
 func (x *GetSysLogListParams) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[71]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4994,7 +5130,7 @@ func (x *GetSysLogListParams) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysLogListParams.ProtoReflect.Descriptor instead.
 func (*GetSysLogListParams) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{71}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GetSysLogListParams) GetCurrentPage() int64 {
@@ -5116,7 +5252,7 @@ type SysLogItem struct {
 
 func (x *SysLogItem) Reset() {
 	*x = SysLogItem{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[72]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5128,7 +5264,7 @@ func (x *SysLogItem) String() string {
 func (*SysLogItem) ProtoMessage() {}
 
 func (x *SysLogItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[72]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5141,7 +5277,7 @@ func (x *SysLogItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SysLogItem.ProtoReflect.Descriptor instead.
 func (*SysLogItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{72}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *SysLogItem) GetId() string {
@@ -5245,7 +5381,7 @@ type GetSysLogListReply struct {
 
 func (x *GetSysLogListReply) Reset() {
 	*x = GetSysLogListReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[73]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5257,7 +5393,7 @@ func (x *GetSysLogListReply) String() string {
 func (*GetSysLogListReply) ProtoMessage() {}
 
 func (x *GetSysLogListReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[73]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5270,7 +5406,7 @@ func (x *GetSysLogListReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysLogListReply.ProtoReflect.Descriptor instead.
 func (*GetSysLogListReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{73}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *GetSysLogListReply) GetItems() []*SysLogItem {
@@ -5296,7 +5432,7 @@ type GetSysLogInfoParams struct {
 
 func (x *GetSysLogInfoParams) Reset() {
 	*x = GetSysLogInfoParams{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[74]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5308,7 +5444,7 @@ func (x *GetSysLogInfoParams) String() string {
 func (*GetSysLogInfoParams) ProtoMessage() {}
 
 func (x *GetSysLogInfoParams) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[74]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5321,7 +5457,7 @@ func (x *GetSysLogInfoParams) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysLogInfoParams.ProtoReflect.Descriptor instead.
 func (*GetSysLogInfoParams) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{74}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *GetSysLogInfoParams) GetId() string {
@@ -5361,7 +5497,7 @@ type GetSysLogInfoReply struct {
 
 func (x *GetSysLogInfoReply) Reset() {
 	*x = GetSysLogInfoReply{}
-	mi := &file_admin_service_v1_admin_proto_msgTypes[75]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5373,7 +5509,7 @@ func (x *GetSysLogInfoReply) String() string {
 func (*GetSysLogInfoReply) ProtoMessage() {}
 
 func (x *GetSysLogInfoReply) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_admin_proto_msgTypes[75]
+	mi := &file_admin_service_v1_admin_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5386,7 +5522,7 @@ func (x *GetSysLogInfoReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysLogInfoReply.ProtoReflect.Descriptor instead.
 func (*GetSysLogInfoReply) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{75}
+	return file_admin_service_v1_admin_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *GetSysLogInfoReply) GetId() string {
@@ -5701,6 +5837,16 @@ const file_admin_service_v1_admin_proto_rawDesc = "" +
 	"\x0fresources_group\x18\a \x01(\tR\x0eresourcesGroup\"f\n" +
 	"\x15GetApiListByPageReply\x127\n" +
 	"\x05items\x18\x01 \x03(\v2!.api.admin.service.v1.ApiListItemR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"\xd9\x01\n" +
+	"\x19UnregisteredWalkRouteItem\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
+	"\x06method\x18\x02 \x01(\tR\x06method\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x16\n" +
+	"\x06module\x18\x04 \x01(\tR\x06module\x12-\n" +
+	"\x12module_description\x18\x05 \x01(\tR\x11moduleDescription\x12'\n" +
+	"\x0fresources_group\x18\x06 \x01(\tR\x0eresourcesGroup\"~\n" +
+	"\x1fListUnregisteredWalkRoutesReply\x12E\n" +
+	"\x05items\x18\x01 \x03(\v2/.api.admin.service.v1.UnregisteredWalkRouteItemR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\"\x1b\n" +
 	"\tDeleteApi\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\xcf\x01\n" +
@@ -6066,7 +6212,7 @@ const file_admin_service_v1_admin_proto_rawDesc = "" +
 	"res_status\x18\x14 \x01(\bR\tresStatus\x12\x14\n" +
 	"\x05stack\x18\x15 \x01(\tR\x05stack\x12\x1f\n" +
 	"\vcreate_time\x18\x16 \x01(\tR\n" +
-	"createTime2\x93;\n" +
+	"createTime2\xb1<\n" +
 	"\fAdminService\x12~\n" +
 	"\vGetRoleList\x12$.api.admin.service.v1.RolePageParams\x1a,.api.admin.service.v1.GetRoleListByPageReply\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/admin-api/v1/roles\x12q\n" +
 	"\aAddRole\x12\".api.admin.service.v1.RoleListItem\x1a\".api.admin.service.v1.RoleListItem\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/admin-api/v1/roles\x12y\n" +
@@ -6077,7 +6223,8 @@ const file_admin_service_v1_admin_proto_rawDesc = "" +
 	"GetApiList\x12&.api.admin.service.v1.GetApiPageParams\x1a+.api.admin.service.v1.GetApiListByPageReply\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/admin-api/v1/apis\x12m\n" +
 	"\x06AddApi\x12!.api.admin.service.v1.ApiListItem\x1a!.api.admin.service.v1.ApiListItem\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/admin-api/v1/apis\x12u\n" +
 	"\tUpdateApi\x12!.api.admin.service.v1.ApiListItem\x1a!.api.admin.service.v1.ApiListItem\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\x1a\x17/admin-api/v1/apis/{id}\x12b\n" +
-	"\x06DelApi\x12\x1f.api.admin.service.v1.DeleteApi\x1a\x16.google.protobuf.Empty\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/admin-api/v1/apis/{id}\x12\x91\x01\n" +
+	"\x06DelApi\x12\x1f.api.admin.service.v1.DeleteApi\x1a\x16.google.protobuf.Empty\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/admin-api/v1/apis/{id}\x12\x9b\x01\n" +
+	"\x1aListUnregisteredWalkRoutes\x12\x16.google.protobuf.Empty\x1a5.api.admin.service.v1.ListUnregisteredWalkRoutesReply\".\x82\xd3\xe4\x93\x02(\x12&/admin-api/v1/walk-routes/unregistered\x12\x91\x01\n" +
 	"\x0fGetResourceList\x12+.api.admin.service.v1.GetResourcePageParams\x1a0.api.admin.service.v1.GetResourceListByPageReply\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/admin-api/v1/resources\x12\x81\x01\n" +
 	"\vAddResource\x12&.api.admin.service.v1.ResourceListItem\x1a&.api.admin.service.v1.ResourceListItem\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/admin-api/v1/resources\x12\x89\x01\n" +
 	"\x0eUpdateResource\x12&.api.admin.service.v1.ResourceListItem\x1a&.api.admin.service.v1.ResourceListItem\"'\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/admin-api/v1/resources/{id}\x12q\n" +
@@ -6143,7 +6290,7 @@ func file_admin_service_v1_admin_proto_rawDescGZIP() []byte {
 	return file_admin_service_v1_admin_proto_rawDescData
 }
 
-var file_admin_service_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 76)
+var file_admin_service_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 78)
 var file_admin_service_v1_admin_proto_goTypes = []any{
 	(*GetOrganizationListParams)(nil),               // 0: api.admin.service.v1.GetOrganizationListParams
 	(*OrganizationItem)(nil),                        // 1: api.admin.service.v1.OrganizationItem
@@ -6173,200 +6320,205 @@ var file_admin_service_v1_admin_proto_goTypes = []any{
 	(*GetApiPageParams)(nil),                        // 25: api.admin.service.v1.GetApiPageParams
 	(*ApiListItem)(nil),                             // 26: api.admin.service.v1.ApiListItem
 	(*GetApiListByPageReply)(nil),                   // 27: api.admin.service.v1.GetApiListByPageReply
-	(*DeleteApi)(nil),                               // 28: api.admin.service.v1.DeleteApi
-	(*GetResourcePageParams)(nil),                   // 29: api.admin.service.v1.GetResourcePageParams
-	(*ResourceListItem)(nil),                        // 30: api.admin.service.v1.ResourceListItem
-	(*GetResourceListByPageReply)(nil),              // 31: api.admin.service.v1.GetResourceListByPageReply
-	(*DeleteResource)(nil),                          // 32: api.admin.service.v1.DeleteResource
-	(*AuthRoleResourceItem)(nil),                    // 33: api.admin.service.v1.AuthRoleResourceItem
-	(*AuthRoleItem)(nil),                            // 34: api.admin.service.v1.AuthRoleItem
-	(*GetAuthRoleCatalogReply)(nil),                 // 35: api.admin.service.v1.GetAuthRoleCatalogReply
-	(*AuthApiItem)(nil),                             // 36: api.admin.service.v1.AuthApiItem
-	(*GetAuthApiCatalogReply)(nil),                  // 37: api.admin.service.v1.GetAuthApiCatalogReply
-	(*GetAuthRoleRequest)(nil),                      // 38: api.admin.service.v1.GetAuthRoleRequest
-	(*ResolveRoleValuesRequest)(nil),                // 39: api.admin.service.v1.ResolveRoleValuesRequest
-	(*ResolveRoleValueItem)(nil),                    // 40: api.admin.service.v1.ResolveRoleValueItem
-	(*ResolveRoleValuesReply)(nil),                  // 41: api.admin.service.v1.ResolveRoleValuesReply
-	(*GetUserRoleBindingRequest)(nil),               // 42: api.admin.service.v1.GetUserRoleBindingRequest
-	(*ListOrganizationMemberUserIdsRequest)(nil),    // 43: api.admin.service.v1.ListOrganizationMemberUserIdsRequest
-	(*ListOrganizationMemberUserIdsReply)(nil),      // 44: api.admin.service.v1.ListOrganizationMemberUserIdsReply
-	(*UserRoleBindingItem)(nil),                     // 45: api.admin.service.v1.UserRoleBindingItem
-	(*ListUserRoleBindingsReply)(nil),               // 46: api.admin.service.v1.ListUserRoleBindingsReply
-	(*DeleteUserRoleBindingRequest)(nil),            // 47: api.admin.service.v1.DeleteUserRoleBindingRequest
-	(*GetUserDeptBindingRequest)(nil),               // 48: api.admin.service.v1.GetUserDeptBindingRequest
-	(*UserDeptBindingItem)(nil),                     // 49: api.admin.service.v1.UserDeptBindingItem
-	(*DeleteUserDeptBindingRequest)(nil),            // 50: api.admin.service.v1.DeleteUserDeptBindingRequest
-	(*MenuParams)(nil),                              // 51: api.admin.service.v1.MenuParams
-	(*Meta)(nil),                                    // 52: api.admin.service.v1.Meta
-	(*SysMenuListItem)(nil),                         // 53: api.admin.service.v1.SysMenuListItem
-	(*GetSysMenuListReply)(nil),                     // 54: api.admin.service.v1.GetSysMenuListReply
-	(*CurrentUserMenuItem)(nil),                     // 55: api.admin.service.v1.CurrentUserMenuItem
-	(*GetCurrentUserMenusReply)(nil),                // 56: api.admin.service.v1.GetCurrentUserMenusReply
-	(*MenuRecord)(nil),                              // 57: api.admin.service.v1.MenuRecord
-	(*ListMenusReply)(nil),                          // 58: api.admin.service.v1.ListMenusReply
-	(*WalkRouteItem)(nil),                           // 59: api.admin.service.v1.WalkRouteItem
-	(*GetWalkRouteReply)(nil),                       // 60: api.admin.service.v1.GetWalkRouteReply
-	(*IsMenuNameExistsRequest)(nil),                 // 61: api.admin.service.v1.IsMenuNameExistsRequest
-	(*IsMenuNameExistsReply)(nil),                   // 62: api.admin.service.v1.IsMenuNameExistsReply
-	(*IsMenuPathExistsRequest)(nil),                 // 63: api.admin.service.v1.IsMenuPathExistsRequest
-	(*IsMenuPathExistsReply)(nil),                   // 64: api.admin.service.v1.IsMenuPathExistsReply
-	(*DeleteMenuRequest)(nil),                       // 65: api.admin.service.v1.DeleteMenuRequest
-	(*ServiceRegistryItem)(nil),                     // 66: api.admin.service.v1.ServiceRegistryItem
-	(*GetServiceRegistryListReply)(nil),             // 67: api.admin.service.v1.GetServiceRegistryListReply
-	(*ProjectionSourceStatusItem)(nil),              // 68: api.admin.service.v1.ProjectionSourceStatusItem
-	(*GetProjectionSourceStatusListReply)(nil),      // 69: api.admin.service.v1.GetProjectionSourceStatusListReply
-	(*CreateSysLogRequest)(nil),                     // 70: api.admin.service.v1.CreateSysLogRequest
-	(*GetSysLogListParams)(nil),                     // 71: api.admin.service.v1.GetSysLogListParams
-	(*SysLogItem)(nil),                              // 72: api.admin.service.v1.SysLogItem
-	(*GetSysLogListReply)(nil),                      // 73: api.admin.service.v1.GetSysLogListReply
-	(*GetSysLogInfoParams)(nil),                     // 74: api.admin.service.v1.GetSysLogInfoParams
-	(*GetSysLogInfoReply)(nil),                      // 75: api.admin.service.v1.GetSysLogInfoReply
-	(*emptypb.Empty)(nil),                           // 76: google.protobuf.Empty
+	(*UnregisteredWalkRouteItem)(nil),               // 28: api.admin.service.v1.UnregisteredWalkRouteItem
+	(*ListUnregisteredWalkRoutesReply)(nil),         // 29: api.admin.service.v1.ListUnregisteredWalkRoutesReply
+	(*DeleteApi)(nil),                               // 30: api.admin.service.v1.DeleteApi
+	(*GetResourcePageParams)(nil),                   // 31: api.admin.service.v1.GetResourcePageParams
+	(*ResourceListItem)(nil),                        // 32: api.admin.service.v1.ResourceListItem
+	(*GetResourceListByPageReply)(nil),              // 33: api.admin.service.v1.GetResourceListByPageReply
+	(*DeleteResource)(nil),                          // 34: api.admin.service.v1.DeleteResource
+	(*AuthRoleResourceItem)(nil),                    // 35: api.admin.service.v1.AuthRoleResourceItem
+	(*AuthRoleItem)(nil),                            // 36: api.admin.service.v1.AuthRoleItem
+	(*GetAuthRoleCatalogReply)(nil),                 // 37: api.admin.service.v1.GetAuthRoleCatalogReply
+	(*AuthApiItem)(nil),                             // 38: api.admin.service.v1.AuthApiItem
+	(*GetAuthApiCatalogReply)(nil),                  // 39: api.admin.service.v1.GetAuthApiCatalogReply
+	(*GetAuthRoleRequest)(nil),                      // 40: api.admin.service.v1.GetAuthRoleRequest
+	(*ResolveRoleValuesRequest)(nil),                // 41: api.admin.service.v1.ResolveRoleValuesRequest
+	(*ResolveRoleValueItem)(nil),                    // 42: api.admin.service.v1.ResolveRoleValueItem
+	(*ResolveRoleValuesReply)(nil),                  // 43: api.admin.service.v1.ResolveRoleValuesReply
+	(*GetUserRoleBindingRequest)(nil),               // 44: api.admin.service.v1.GetUserRoleBindingRequest
+	(*ListOrganizationMemberUserIdsRequest)(nil),    // 45: api.admin.service.v1.ListOrganizationMemberUserIdsRequest
+	(*ListOrganizationMemberUserIdsReply)(nil),      // 46: api.admin.service.v1.ListOrganizationMemberUserIdsReply
+	(*UserRoleBindingItem)(nil),                     // 47: api.admin.service.v1.UserRoleBindingItem
+	(*ListUserRoleBindingsReply)(nil),               // 48: api.admin.service.v1.ListUserRoleBindingsReply
+	(*DeleteUserRoleBindingRequest)(nil),            // 49: api.admin.service.v1.DeleteUserRoleBindingRequest
+	(*GetUserDeptBindingRequest)(nil),               // 50: api.admin.service.v1.GetUserDeptBindingRequest
+	(*UserDeptBindingItem)(nil),                     // 51: api.admin.service.v1.UserDeptBindingItem
+	(*DeleteUserDeptBindingRequest)(nil),            // 52: api.admin.service.v1.DeleteUserDeptBindingRequest
+	(*MenuParams)(nil),                              // 53: api.admin.service.v1.MenuParams
+	(*Meta)(nil),                                    // 54: api.admin.service.v1.Meta
+	(*SysMenuListItem)(nil),                         // 55: api.admin.service.v1.SysMenuListItem
+	(*GetSysMenuListReply)(nil),                     // 56: api.admin.service.v1.GetSysMenuListReply
+	(*CurrentUserMenuItem)(nil),                     // 57: api.admin.service.v1.CurrentUserMenuItem
+	(*GetCurrentUserMenusReply)(nil),                // 58: api.admin.service.v1.GetCurrentUserMenusReply
+	(*MenuRecord)(nil),                              // 59: api.admin.service.v1.MenuRecord
+	(*ListMenusReply)(nil),                          // 60: api.admin.service.v1.ListMenusReply
+	(*WalkRouteItem)(nil),                           // 61: api.admin.service.v1.WalkRouteItem
+	(*GetWalkRouteReply)(nil),                       // 62: api.admin.service.v1.GetWalkRouteReply
+	(*IsMenuNameExistsRequest)(nil),                 // 63: api.admin.service.v1.IsMenuNameExistsRequest
+	(*IsMenuNameExistsReply)(nil),                   // 64: api.admin.service.v1.IsMenuNameExistsReply
+	(*IsMenuPathExistsRequest)(nil),                 // 65: api.admin.service.v1.IsMenuPathExistsRequest
+	(*IsMenuPathExistsReply)(nil),                   // 66: api.admin.service.v1.IsMenuPathExistsReply
+	(*DeleteMenuRequest)(nil),                       // 67: api.admin.service.v1.DeleteMenuRequest
+	(*ServiceRegistryItem)(nil),                     // 68: api.admin.service.v1.ServiceRegistryItem
+	(*GetServiceRegistryListReply)(nil),             // 69: api.admin.service.v1.GetServiceRegistryListReply
+	(*ProjectionSourceStatusItem)(nil),              // 70: api.admin.service.v1.ProjectionSourceStatusItem
+	(*GetProjectionSourceStatusListReply)(nil),      // 71: api.admin.service.v1.GetProjectionSourceStatusListReply
+	(*CreateSysLogRequest)(nil),                     // 72: api.admin.service.v1.CreateSysLogRequest
+	(*GetSysLogListParams)(nil),                     // 73: api.admin.service.v1.GetSysLogListParams
+	(*SysLogItem)(nil),                              // 74: api.admin.service.v1.SysLogItem
+	(*GetSysLogListReply)(nil),                      // 75: api.admin.service.v1.GetSysLogListReply
+	(*GetSysLogInfoParams)(nil),                     // 76: api.admin.service.v1.GetSysLogInfoParams
+	(*GetSysLogInfoReply)(nil),                      // 77: api.admin.service.v1.GetSysLogInfoReply
+	(*emptypb.Empty)(nil),                           // 78: google.protobuf.Empty
 }
 var file_admin_service_v1_admin_proto_depIdxs = []int32{
 	1,  // 0: api.admin.service.v1.GetOrganizationListReply.items:type_name -> api.admin.service.v1.OrganizationItem
 	5,  // 1: api.admin.service.v1.GetOrganizationMembersReply.items:type_name -> api.admin.service.v1.OrganizationMemberItem
-	53, // 2: api.admin.service.v1.OrganizationPermissionCatalogReply.menus:type_name -> api.admin.service.v1.SysMenuListItem
-	30, // 3: api.admin.service.v1.OrganizationPermissionCatalogReply.resources:type_name -> api.admin.service.v1.ResourceListItem
+	55, // 2: api.admin.service.v1.OrganizationPermissionCatalogReply.menus:type_name -> api.admin.service.v1.SysMenuListItem
+	32, // 3: api.admin.service.v1.OrganizationPermissionCatalogReply.resources:type_name -> api.admin.service.v1.ResourceListItem
 	13, // 4: api.admin.service.v1.GetMyOrganizationsReply.items:type_name -> api.admin.service.v1.MyOrganizationItem
 	13, // 5: api.admin.service.v1.CurrentOrganizationReply.current:type_name -> api.admin.service.v1.MyOrganizationItem
 	18, // 6: api.admin.service.v1.DeptListItem.children:type_name -> api.admin.service.v1.DeptListItem
 	18, // 7: api.admin.service.v1.GetDeptListReply.items:type_name -> api.admin.service.v1.DeptListItem
 	22, // 8: api.admin.service.v1.GetRoleListByPageReply.items:type_name -> api.admin.service.v1.RoleListItem
 	26, // 9: api.admin.service.v1.GetApiListByPageReply.items:type_name -> api.admin.service.v1.ApiListItem
-	30, // 10: api.admin.service.v1.GetResourceListByPageReply.items:type_name -> api.admin.service.v1.ResourceListItem
-	33, // 11: api.admin.service.v1.AuthRoleItem.resources:type_name -> api.admin.service.v1.AuthRoleResourceItem
-	34, // 12: api.admin.service.v1.GetAuthRoleCatalogReply.items:type_name -> api.admin.service.v1.AuthRoleItem
-	36, // 13: api.admin.service.v1.GetAuthApiCatalogReply.items:type_name -> api.admin.service.v1.AuthApiItem
-	40, // 14: api.admin.service.v1.ResolveRoleValuesReply.items:type_name -> api.admin.service.v1.ResolveRoleValueItem
-	45, // 15: api.admin.service.v1.ListUserRoleBindingsReply.items:type_name -> api.admin.service.v1.UserRoleBindingItem
-	52, // 16: api.admin.service.v1.SysMenuListItem.meta:type_name -> api.admin.service.v1.Meta
-	53, // 17: api.admin.service.v1.SysMenuListItem.children:type_name -> api.admin.service.v1.SysMenuListItem
-	53, // 18: api.admin.service.v1.GetSysMenuListReply.items:type_name -> api.admin.service.v1.SysMenuListItem
-	52, // 19: api.admin.service.v1.CurrentUserMenuItem.meta:type_name -> api.admin.service.v1.Meta
-	55, // 20: api.admin.service.v1.CurrentUserMenuItem.children:type_name -> api.admin.service.v1.CurrentUserMenuItem
-	55, // 21: api.admin.service.v1.GetCurrentUserMenusReply.items:type_name -> api.admin.service.v1.CurrentUserMenuItem
-	52, // 22: api.admin.service.v1.MenuRecord.meta:type_name -> api.admin.service.v1.Meta
-	57, // 23: api.admin.service.v1.ListMenusReply.items:type_name -> api.admin.service.v1.MenuRecord
-	59, // 24: api.admin.service.v1.GetWalkRouteReply.items:type_name -> api.admin.service.v1.WalkRouteItem
-	66, // 25: api.admin.service.v1.GetServiceRegistryListReply.items:type_name -> api.admin.service.v1.ServiceRegistryItem
-	68, // 26: api.admin.service.v1.GetProjectionSourceStatusListReply.items:type_name -> api.admin.service.v1.ProjectionSourceStatusItem
-	72, // 27: api.admin.service.v1.GetSysLogListReply.items:type_name -> api.admin.service.v1.SysLogItem
-	21, // 28: api.admin.service.v1.AdminService.GetRoleList:input_type -> api.admin.service.v1.RolePageParams
-	22, // 29: api.admin.service.v1.AdminService.AddRole:input_type -> api.admin.service.v1.RoleListItem
-	22, // 30: api.admin.service.v1.AdminService.UpdateRole:input_type -> api.admin.service.v1.RoleListItem
-	24, // 31: api.admin.service.v1.AdminService.DelRole:input_type -> api.admin.service.v1.DeleteRole
-	25, // 32: api.admin.service.v1.AdminService.GetApiList:input_type -> api.admin.service.v1.GetApiPageParams
-	26, // 33: api.admin.service.v1.AdminService.AddApi:input_type -> api.admin.service.v1.ApiListItem
-	26, // 34: api.admin.service.v1.AdminService.UpdateApi:input_type -> api.admin.service.v1.ApiListItem
-	28, // 35: api.admin.service.v1.AdminService.DelApi:input_type -> api.admin.service.v1.DeleteApi
-	29, // 36: api.admin.service.v1.AdminService.GetResourceList:input_type -> api.admin.service.v1.GetResourcePageParams
-	30, // 37: api.admin.service.v1.AdminService.AddResource:input_type -> api.admin.service.v1.ResourceListItem
-	30, // 38: api.admin.service.v1.AdminService.UpdateResource:input_type -> api.admin.service.v1.ResourceListItem
-	32, // 39: api.admin.service.v1.AdminService.DelResource:input_type -> api.admin.service.v1.DeleteResource
-	76, // 40: api.admin.service.v1.AdminService.GetAuthRoleCatalog:input_type -> google.protobuf.Empty
-	76, // 41: api.admin.service.v1.AdminService.GetAuthApiCatalog:input_type -> google.protobuf.Empty
-	38, // 42: api.admin.service.v1.AdminService.GetAuthRole:input_type -> api.admin.service.v1.GetAuthRoleRequest
-	39, // 43: api.admin.service.v1.AdminService.ResolveRoleValues:input_type -> api.admin.service.v1.ResolveRoleValuesRequest
-	42, // 44: api.admin.service.v1.AdminService.GetUserRoleBinding:input_type -> api.admin.service.v1.GetUserRoleBindingRequest
-	43, // 45: api.admin.service.v1.AdminService.ListOrganizationMemberUserIds:input_type -> api.admin.service.v1.ListOrganizationMemberUserIdsRequest
-	76, // 46: api.admin.service.v1.AdminService.ListUserRoleBindings:input_type -> google.protobuf.Empty
-	45, // 47: api.admin.service.v1.AdminService.UpsertUserRoleBinding:input_type -> api.admin.service.v1.UserRoleBindingItem
-	47, // 48: api.admin.service.v1.AdminService.DeleteUserRoleBinding:input_type -> api.admin.service.v1.DeleteUserRoleBindingRequest
-	48, // 49: api.admin.service.v1.AdminService.GetUserDeptBinding:input_type -> api.admin.service.v1.GetUserDeptBindingRequest
-	49, // 50: api.admin.service.v1.AdminService.UpsertUserDeptBinding:input_type -> api.admin.service.v1.UserDeptBindingItem
-	50, // 51: api.admin.service.v1.AdminService.DeleteUserDeptBinding:input_type -> api.admin.service.v1.DeleteUserDeptBindingRequest
-	0,  // 52: api.admin.service.v1.AdminService.GetOrganizationList:input_type -> api.admin.service.v1.GetOrganizationListParams
-	1,  // 53: api.admin.service.v1.AdminService.AddOrganization:input_type -> api.admin.service.v1.OrganizationItem
-	1,  // 54: api.admin.service.v1.AdminService.UpdateOrganization:input_type -> api.admin.service.v1.OrganizationItem
-	3,  // 55: api.admin.service.v1.AdminService.DelOrganization:input_type -> api.admin.service.v1.DeleteOrganization
-	4,  // 56: api.admin.service.v1.AdminService.GetOrganizationMembers:input_type -> api.admin.service.v1.GetOrganizationMembersRequest
-	7,  // 57: api.admin.service.v1.AdminService.SaveOrganizationMembers:input_type -> api.admin.service.v1.SaveOrganizationMembersRequest
-	8,  // 58: api.admin.service.v1.AdminService.GetOrganizationPermissionScope:input_type -> api.admin.service.v1.GetOrganizationPermissionScopeRequest
-	9,  // 59: api.admin.service.v1.AdminService.SaveOrganizationPermissionScope:input_type -> api.admin.service.v1.SaveOrganizationPermissionScopeRequest
-	76, // 60: api.admin.service.v1.AdminService.GetCurrentPermissionCatalog:input_type -> google.protobuf.Empty
-	11, // 61: api.admin.service.v1.AdminService.GetOrganizationPermissionCatalog:input_type -> api.admin.service.v1.GetOrganizationPermissionCatalogRequest
-	76, // 62: api.admin.service.v1.AdminService.GetMyOrganizations:input_type -> google.protobuf.Empty
-	15, // 63: api.admin.service.v1.AdminService.SwitchCurrentOrganization:input_type -> api.admin.service.v1.SwitchCurrentOrganizationRequest
-	17, // 64: api.admin.service.v1.AdminService.GetDeptList:input_type -> api.admin.service.v1.GetDeptListParams
-	18, // 65: api.admin.service.v1.AdminService.AddDept:input_type -> api.admin.service.v1.DeptListItem
-	18, // 66: api.admin.service.v1.AdminService.UpdateDept:input_type -> api.admin.service.v1.DeptListItem
-	19, // 67: api.admin.service.v1.AdminService.DelDept:input_type -> api.admin.service.v1.DeleteDept
-	76, // 68: api.admin.service.v1.AdminService.GetCurrentUserMenus:input_type -> google.protobuf.Empty
-	51, // 69: api.admin.service.v1.AdminService.GetSysMenuList:input_type -> api.admin.service.v1.MenuParams
-	76, // 70: api.admin.service.v1.AdminService.ListMenus:input_type -> google.protobuf.Empty
-	76, // 71: api.admin.service.v1.AdminService.GetWalkRoute:input_type -> google.protobuf.Empty
-	76, // 72: api.admin.service.v1.AdminService.GetSelfWalkRoute:input_type -> google.protobuf.Empty
-	61, // 73: api.admin.service.v1.AdminService.IsMenuNameExists:input_type -> api.admin.service.v1.IsMenuNameExistsRequest
-	63, // 74: api.admin.service.v1.AdminService.IsMenuPathExists:input_type -> api.admin.service.v1.IsMenuPathExistsRequest
-	53, // 75: api.admin.service.v1.AdminService.CreateMenu:input_type -> api.admin.service.v1.SysMenuListItem
-	53, // 76: api.admin.service.v1.AdminService.UpdateMenu:input_type -> api.admin.service.v1.SysMenuListItem
-	65, // 77: api.admin.service.v1.AdminService.DeleteMenu:input_type -> api.admin.service.v1.DeleteMenuRequest
-	76, // 78: api.admin.service.v1.AdminService.GetServiceRegistryList:input_type -> google.protobuf.Empty
-	76, // 79: api.admin.service.v1.AdminService.GetProjectionSourceStatusList:input_type -> google.protobuf.Empty
-	70, // 80: api.admin.service.v1.AdminService.CreateSysLog:input_type -> api.admin.service.v1.CreateSysLogRequest
-	71, // 81: api.admin.service.v1.AdminService.GetSysLogList:input_type -> api.admin.service.v1.GetSysLogListParams
-	74, // 82: api.admin.service.v1.AdminService.GetSysLogInfo:input_type -> api.admin.service.v1.GetSysLogInfoParams
-	23, // 83: api.admin.service.v1.AdminService.GetRoleList:output_type -> api.admin.service.v1.GetRoleListByPageReply
-	22, // 84: api.admin.service.v1.AdminService.AddRole:output_type -> api.admin.service.v1.RoleListItem
-	22, // 85: api.admin.service.v1.AdminService.UpdateRole:output_type -> api.admin.service.v1.RoleListItem
-	76, // 86: api.admin.service.v1.AdminService.DelRole:output_type -> google.protobuf.Empty
-	27, // 87: api.admin.service.v1.AdminService.GetApiList:output_type -> api.admin.service.v1.GetApiListByPageReply
-	26, // 88: api.admin.service.v1.AdminService.AddApi:output_type -> api.admin.service.v1.ApiListItem
-	26, // 89: api.admin.service.v1.AdminService.UpdateApi:output_type -> api.admin.service.v1.ApiListItem
-	76, // 90: api.admin.service.v1.AdminService.DelApi:output_type -> google.protobuf.Empty
-	31, // 91: api.admin.service.v1.AdminService.GetResourceList:output_type -> api.admin.service.v1.GetResourceListByPageReply
-	30, // 92: api.admin.service.v1.AdminService.AddResource:output_type -> api.admin.service.v1.ResourceListItem
-	30, // 93: api.admin.service.v1.AdminService.UpdateResource:output_type -> api.admin.service.v1.ResourceListItem
-	76, // 94: api.admin.service.v1.AdminService.DelResource:output_type -> google.protobuf.Empty
-	35, // 95: api.admin.service.v1.AdminService.GetAuthRoleCatalog:output_type -> api.admin.service.v1.GetAuthRoleCatalogReply
-	37, // 96: api.admin.service.v1.AdminService.GetAuthApiCatalog:output_type -> api.admin.service.v1.GetAuthApiCatalogReply
-	34, // 97: api.admin.service.v1.AdminService.GetAuthRole:output_type -> api.admin.service.v1.AuthRoleItem
-	41, // 98: api.admin.service.v1.AdminService.ResolveRoleValues:output_type -> api.admin.service.v1.ResolveRoleValuesReply
-	45, // 99: api.admin.service.v1.AdminService.GetUserRoleBinding:output_type -> api.admin.service.v1.UserRoleBindingItem
-	44, // 100: api.admin.service.v1.AdminService.ListOrganizationMemberUserIds:output_type -> api.admin.service.v1.ListOrganizationMemberUserIdsReply
-	46, // 101: api.admin.service.v1.AdminService.ListUserRoleBindings:output_type -> api.admin.service.v1.ListUserRoleBindingsReply
-	45, // 102: api.admin.service.v1.AdminService.UpsertUserRoleBinding:output_type -> api.admin.service.v1.UserRoleBindingItem
-	76, // 103: api.admin.service.v1.AdminService.DeleteUserRoleBinding:output_type -> google.protobuf.Empty
-	49, // 104: api.admin.service.v1.AdminService.GetUserDeptBinding:output_type -> api.admin.service.v1.UserDeptBindingItem
-	49, // 105: api.admin.service.v1.AdminService.UpsertUserDeptBinding:output_type -> api.admin.service.v1.UserDeptBindingItem
-	76, // 106: api.admin.service.v1.AdminService.DeleteUserDeptBinding:output_type -> google.protobuf.Empty
-	2,  // 107: api.admin.service.v1.AdminService.GetOrganizationList:output_type -> api.admin.service.v1.GetOrganizationListReply
-	1,  // 108: api.admin.service.v1.AdminService.AddOrganization:output_type -> api.admin.service.v1.OrganizationItem
-	1,  // 109: api.admin.service.v1.AdminService.UpdateOrganization:output_type -> api.admin.service.v1.OrganizationItem
-	76, // 110: api.admin.service.v1.AdminService.DelOrganization:output_type -> google.protobuf.Empty
-	6,  // 111: api.admin.service.v1.AdminService.GetOrganizationMembers:output_type -> api.admin.service.v1.GetOrganizationMembersReply
-	6,  // 112: api.admin.service.v1.AdminService.SaveOrganizationMembers:output_type -> api.admin.service.v1.GetOrganizationMembersReply
-	10, // 113: api.admin.service.v1.AdminService.GetOrganizationPermissionScope:output_type -> api.admin.service.v1.OrganizationPermissionScopeReply
-	10, // 114: api.admin.service.v1.AdminService.SaveOrganizationPermissionScope:output_type -> api.admin.service.v1.OrganizationPermissionScopeReply
-	12, // 115: api.admin.service.v1.AdminService.GetCurrentPermissionCatalog:output_type -> api.admin.service.v1.OrganizationPermissionCatalogReply
-	12, // 116: api.admin.service.v1.AdminService.GetOrganizationPermissionCatalog:output_type -> api.admin.service.v1.OrganizationPermissionCatalogReply
-	14, // 117: api.admin.service.v1.AdminService.GetMyOrganizations:output_type -> api.admin.service.v1.GetMyOrganizationsReply
-	16, // 118: api.admin.service.v1.AdminService.SwitchCurrentOrganization:output_type -> api.admin.service.v1.CurrentOrganizationReply
-	20, // 119: api.admin.service.v1.AdminService.GetDeptList:output_type -> api.admin.service.v1.GetDeptListReply
-	18, // 120: api.admin.service.v1.AdminService.AddDept:output_type -> api.admin.service.v1.DeptListItem
-	18, // 121: api.admin.service.v1.AdminService.UpdateDept:output_type -> api.admin.service.v1.DeptListItem
-	76, // 122: api.admin.service.v1.AdminService.DelDept:output_type -> google.protobuf.Empty
-	56, // 123: api.admin.service.v1.AdminService.GetCurrentUserMenus:output_type -> api.admin.service.v1.GetCurrentUserMenusReply
-	54, // 124: api.admin.service.v1.AdminService.GetSysMenuList:output_type -> api.admin.service.v1.GetSysMenuListReply
-	58, // 125: api.admin.service.v1.AdminService.ListMenus:output_type -> api.admin.service.v1.ListMenusReply
-	60, // 126: api.admin.service.v1.AdminService.GetWalkRoute:output_type -> api.admin.service.v1.GetWalkRouteReply
-	60, // 127: api.admin.service.v1.AdminService.GetSelfWalkRoute:output_type -> api.admin.service.v1.GetWalkRouteReply
-	62, // 128: api.admin.service.v1.AdminService.IsMenuNameExists:output_type -> api.admin.service.v1.IsMenuNameExistsReply
-	64, // 129: api.admin.service.v1.AdminService.IsMenuPathExists:output_type -> api.admin.service.v1.IsMenuPathExistsReply
-	76, // 130: api.admin.service.v1.AdminService.CreateMenu:output_type -> google.protobuf.Empty
-	76, // 131: api.admin.service.v1.AdminService.UpdateMenu:output_type -> google.protobuf.Empty
-	76, // 132: api.admin.service.v1.AdminService.DeleteMenu:output_type -> google.protobuf.Empty
-	67, // 133: api.admin.service.v1.AdminService.GetServiceRegistryList:output_type -> api.admin.service.v1.GetServiceRegistryListReply
-	69, // 134: api.admin.service.v1.AdminService.GetProjectionSourceStatusList:output_type -> api.admin.service.v1.GetProjectionSourceStatusListReply
-	76, // 135: api.admin.service.v1.AdminService.CreateSysLog:output_type -> google.protobuf.Empty
-	73, // 136: api.admin.service.v1.AdminService.GetSysLogList:output_type -> api.admin.service.v1.GetSysLogListReply
-	75, // 137: api.admin.service.v1.AdminService.GetSysLogInfo:output_type -> api.admin.service.v1.GetSysLogInfoReply
-	83, // [83:138] is the sub-list for method output_type
-	28, // [28:83] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	28, // 10: api.admin.service.v1.ListUnregisteredWalkRoutesReply.items:type_name -> api.admin.service.v1.UnregisteredWalkRouteItem
+	32, // 11: api.admin.service.v1.GetResourceListByPageReply.items:type_name -> api.admin.service.v1.ResourceListItem
+	35, // 12: api.admin.service.v1.AuthRoleItem.resources:type_name -> api.admin.service.v1.AuthRoleResourceItem
+	36, // 13: api.admin.service.v1.GetAuthRoleCatalogReply.items:type_name -> api.admin.service.v1.AuthRoleItem
+	38, // 14: api.admin.service.v1.GetAuthApiCatalogReply.items:type_name -> api.admin.service.v1.AuthApiItem
+	42, // 15: api.admin.service.v1.ResolveRoleValuesReply.items:type_name -> api.admin.service.v1.ResolveRoleValueItem
+	47, // 16: api.admin.service.v1.ListUserRoleBindingsReply.items:type_name -> api.admin.service.v1.UserRoleBindingItem
+	54, // 17: api.admin.service.v1.SysMenuListItem.meta:type_name -> api.admin.service.v1.Meta
+	55, // 18: api.admin.service.v1.SysMenuListItem.children:type_name -> api.admin.service.v1.SysMenuListItem
+	55, // 19: api.admin.service.v1.GetSysMenuListReply.items:type_name -> api.admin.service.v1.SysMenuListItem
+	54, // 20: api.admin.service.v1.CurrentUserMenuItem.meta:type_name -> api.admin.service.v1.Meta
+	57, // 21: api.admin.service.v1.CurrentUserMenuItem.children:type_name -> api.admin.service.v1.CurrentUserMenuItem
+	57, // 22: api.admin.service.v1.GetCurrentUserMenusReply.items:type_name -> api.admin.service.v1.CurrentUserMenuItem
+	54, // 23: api.admin.service.v1.MenuRecord.meta:type_name -> api.admin.service.v1.Meta
+	59, // 24: api.admin.service.v1.ListMenusReply.items:type_name -> api.admin.service.v1.MenuRecord
+	61, // 25: api.admin.service.v1.GetWalkRouteReply.items:type_name -> api.admin.service.v1.WalkRouteItem
+	68, // 26: api.admin.service.v1.GetServiceRegistryListReply.items:type_name -> api.admin.service.v1.ServiceRegistryItem
+	70, // 27: api.admin.service.v1.GetProjectionSourceStatusListReply.items:type_name -> api.admin.service.v1.ProjectionSourceStatusItem
+	74, // 28: api.admin.service.v1.GetSysLogListReply.items:type_name -> api.admin.service.v1.SysLogItem
+	21, // 29: api.admin.service.v1.AdminService.GetRoleList:input_type -> api.admin.service.v1.RolePageParams
+	22, // 30: api.admin.service.v1.AdminService.AddRole:input_type -> api.admin.service.v1.RoleListItem
+	22, // 31: api.admin.service.v1.AdminService.UpdateRole:input_type -> api.admin.service.v1.RoleListItem
+	24, // 32: api.admin.service.v1.AdminService.DelRole:input_type -> api.admin.service.v1.DeleteRole
+	25, // 33: api.admin.service.v1.AdminService.GetApiList:input_type -> api.admin.service.v1.GetApiPageParams
+	26, // 34: api.admin.service.v1.AdminService.AddApi:input_type -> api.admin.service.v1.ApiListItem
+	26, // 35: api.admin.service.v1.AdminService.UpdateApi:input_type -> api.admin.service.v1.ApiListItem
+	30, // 36: api.admin.service.v1.AdminService.DelApi:input_type -> api.admin.service.v1.DeleteApi
+	78, // 37: api.admin.service.v1.AdminService.ListUnregisteredWalkRoutes:input_type -> google.protobuf.Empty
+	31, // 38: api.admin.service.v1.AdminService.GetResourceList:input_type -> api.admin.service.v1.GetResourcePageParams
+	32, // 39: api.admin.service.v1.AdminService.AddResource:input_type -> api.admin.service.v1.ResourceListItem
+	32, // 40: api.admin.service.v1.AdminService.UpdateResource:input_type -> api.admin.service.v1.ResourceListItem
+	34, // 41: api.admin.service.v1.AdminService.DelResource:input_type -> api.admin.service.v1.DeleteResource
+	78, // 42: api.admin.service.v1.AdminService.GetAuthRoleCatalog:input_type -> google.protobuf.Empty
+	78, // 43: api.admin.service.v1.AdminService.GetAuthApiCatalog:input_type -> google.protobuf.Empty
+	40, // 44: api.admin.service.v1.AdminService.GetAuthRole:input_type -> api.admin.service.v1.GetAuthRoleRequest
+	41, // 45: api.admin.service.v1.AdminService.ResolveRoleValues:input_type -> api.admin.service.v1.ResolveRoleValuesRequest
+	44, // 46: api.admin.service.v1.AdminService.GetUserRoleBinding:input_type -> api.admin.service.v1.GetUserRoleBindingRequest
+	45, // 47: api.admin.service.v1.AdminService.ListOrganizationMemberUserIds:input_type -> api.admin.service.v1.ListOrganizationMemberUserIdsRequest
+	78, // 48: api.admin.service.v1.AdminService.ListUserRoleBindings:input_type -> google.protobuf.Empty
+	47, // 49: api.admin.service.v1.AdminService.UpsertUserRoleBinding:input_type -> api.admin.service.v1.UserRoleBindingItem
+	49, // 50: api.admin.service.v1.AdminService.DeleteUserRoleBinding:input_type -> api.admin.service.v1.DeleteUserRoleBindingRequest
+	50, // 51: api.admin.service.v1.AdminService.GetUserDeptBinding:input_type -> api.admin.service.v1.GetUserDeptBindingRequest
+	51, // 52: api.admin.service.v1.AdminService.UpsertUserDeptBinding:input_type -> api.admin.service.v1.UserDeptBindingItem
+	52, // 53: api.admin.service.v1.AdminService.DeleteUserDeptBinding:input_type -> api.admin.service.v1.DeleteUserDeptBindingRequest
+	0,  // 54: api.admin.service.v1.AdminService.GetOrganizationList:input_type -> api.admin.service.v1.GetOrganizationListParams
+	1,  // 55: api.admin.service.v1.AdminService.AddOrganization:input_type -> api.admin.service.v1.OrganizationItem
+	1,  // 56: api.admin.service.v1.AdminService.UpdateOrganization:input_type -> api.admin.service.v1.OrganizationItem
+	3,  // 57: api.admin.service.v1.AdminService.DelOrganization:input_type -> api.admin.service.v1.DeleteOrganization
+	4,  // 58: api.admin.service.v1.AdminService.GetOrganizationMembers:input_type -> api.admin.service.v1.GetOrganizationMembersRequest
+	7,  // 59: api.admin.service.v1.AdminService.SaveOrganizationMembers:input_type -> api.admin.service.v1.SaveOrganizationMembersRequest
+	8,  // 60: api.admin.service.v1.AdminService.GetOrganizationPermissionScope:input_type -> api.admin.service.v1.GetOrganizationPermissionScopeRequest
+	9,  // 61: api.admin.service.v1.AdminService.SaveOrganizationPermissionScope:input_type -> api.admin.service.v1.SaveOrganizationPermissionScopeRequest
+	78, // 62: api.admin.service.v1.AdminService.GetCurrentPermissionCatalog:input_type -> google.protobuf.Empty
+	11, // 63: api.admin.service.v1.AdminService.GetOrganizationPermissionCatalog:input_type -> api.admin.service.v1.GetOrganizationPermissionCatalogRequest
+	78, // 64: api.admin.service.v1.AdminService.GetMyOrganizations:input_type -> google.protobuf.Empty
+	15, // 65: api.admin.service.v1.AdminService.SwitchCurrentOrganization:input_type -> api.admin.service.v1.SwitchCurrentOrganizationRequest
+	17, // 66: api.admin.service.v1.AdminService.GetDeptList:input_type -> api.admin.service.v1.GetDeptListParams
+	18, // 67: api.admin.service.v1.AdminService.AddDept:input_type -> api.admin.service.v1.DeptListItem
+	18, // 68: api.admin.service.v1.AdminService.UpdateDept:input_type -> api.admin.service.v1.DeptListItem
+	19, // 69: api.admin.service.v1.AdminService.DelDept:input_type -> api.admin.service.v1.DeleteDept
+	78, // 70: api.admin.service.v1.AdminService.GetCurrentUserMenus:input_type -> google.protobuf.Empty
+	53, // 71: api.admin.service.v1.AdminService.GetSysMenuList:input_type -> api.admin.service.v1.MenuParams
+	78, // 72: api.admin.service.v1.AdminService.ListMenus:input_type -> google.protobuf.Empty
+	78, // 73: api.admin.service.v1.AdminService.GetWalkRoute:input_type -> google.protobuf.Empty
+	78, // 74: api.admin.service.v1.AdminService.GetSelfWalkRoute:input_type -> google.protobuf.Empty
+	63, // 75: api.admin.service.v1.AdminService.IsMenuNameExists:input_type -> api.admin.service.v1.IsMenuNameExistsRequest
+	65, // 76: api.admin.service.v1.AdminService.IsMenuPathExists:input_type -> api.admin.service.v1.IsMenuPathExistsRequest
+	55, // 77: api.admin.service.v1.AdminService.CreateMenu:input_type -> api.admin.service.v1.SysMenuListItem
+	55, // 78: api.admin.service.v1.AdminService.UpdateMenu:input_type -> api.admin.service.v1.SysMenuListItem
+	67, // 79: api.admin.service.v1.AdminService.DeleteMenu:input_type -> api.admin.service.v1.DeleteMenuRequest
+	78, // 80: api.admin.service.v1.AdminService.GetServiceRegistryList:input_type -> google.protobuf.Empty
+	78, // 81: api.admin.service.v1.AdminService.GetProjectionSourceStatusList:input_type -> google.protobuf.Empty
+	72, // 82: api.admin.service.v1.AdminService.CreateSysLog:input_type -> api.admin.service.v1.CreateSysLogRequest
+	73, // 83: api.admin.service.v1.AdminService.GetSysLogList:input_type -> api.admin.service.v1.GetSysLogListParams
+	76, // 84: api.admin.service.v1.AdminService.GetSysLogInfo:input_type -> api.admin.service.v1.GetSysLogInfoParams
+	23, // 85: api.admin.service.v1.AdminService.GetRoleList:output_type -> api.admin.service.v1.GetRoleListByPageReply
+	22, // 86: api.admin.service.v1.AdminService.AddRole:output_type -> api.admin.service.v1.RoleListItem
+	22, // 87: api.admin.service.v1.AdminService.UpdateRole:output_type -> api.admin.service.v1.RoleListItem
+	78, // 88: api.admin.service.v1.AdminService.DelRole:output_type -> google.protobuf.Empty
+	27, // 89: api.admin.service.v1.AdminService.GetApiList:output_type -> api.admin.service.v1.GetApiListByPageReply
+	26, // 90: api.admin.service.v1.AdminService.AddApi:output_type -> api.admin.service.v1.ApiListItem
+	26, // 91: api.admin.service.v1.AdminService.UpdateApi:output_type -> api.admin.service.v1.ApiListItem
+	78, // 92: api.admin.service.v1.AdminService.DelApi:output_type -> google.protobuf.Empty
+	29, // 93: api.admin.service.v1.AdminService.ListUnregisteredWalkRoutes:output_type -> api.admin.service.v1.ListUnregisteredWalkRoutesReply
+	33, // 94: api.admin.service.v1.AdminService.GetResourceList:output_type -> api.admin.service.v1.GetResourceListByPageReply
+	32, // 95: api.admin.service.v1.AdminService.AddResource:output_type -> api.admin.service.v1.ResourceListItem
+	32, // 96: api.admin.service.v1.AdminService.UpdateResource:output_type -> api.admin.service.v1.ResourceListItem
+	78, // 97: api.admin.service.v1.AdminService.DelResource:output_type -> google.protobuf.Empty
+	37, // 98: api.admin.service.v1.AdminService.GetAuthRoleCatalog:output_type -> api.admin.service.v1.GetAuthRoleCatalogReply
+	39, // 99: api.admin.service.v1.AdminService.GetAuthApiCatalog:output_type -> api.admin.service.v1.GetAuthApiCatalogReply
+	36, // 100: api.admin.service.v1.AdminService.GetAuthRole:output_type -> api.admin.service.v1.AuthRoleItem
+	43, // 101: api.admin.service.v1.AdminService.ResolveRoleValues:output_type -> api.admin.service.v1.ResolveRoleValuesReply
+	47, // 102: api.admin.service.v1.AdminService.GetUserRoleBinding:output_type -> api.admin.service.v1.UserRoleBindingItem
+	46, // 103: api.admin.service.v1.AdminService.ListOrganizationMemberUserIds:output_type -> api.admin.service.v1.ListOrganizationMemberUserIdsReply
+	48, // 104: api.admin.service.v1.AdminService.ListUserRoleBindings:output_type -> api.admin.service.v1.ListUserRoleBindingsReply
+	47, // 105: api.admin.service.v1.AdminService.UpsertUserRoleBinding:output_type -> api.admin.service.v1.UserRoleBindingItem
+	78, // 106: api.admin.service.v1.AdminService.DeleteUserRoleBinding:output_type -> google.protobuf.Empty
+	51, // 107: api.admin.service.v1.AdminService.GetUserDeptBinding:output_type -> api.admin.service.v1.UserDeptBindingItem
+	51, // 108: api.admin.service.v1.AdminService.UpsertUserDeptBinding:output_type -> api.admin.service.v1.UserDeptBindingItem
+	78, // 109: api.admin.service.v1.AdminService.DeleteUserDeptBinding:output_type -> google.protobuf.Empty
+	2,  // 110: api.admin.service.v1.AdminService.GetOrganizationList:output_type -> api.admin.service.v1.GetOrganizationListReply
+	1,  // 111: api.admin.service.v1.AdminService.AddOrganization:output_type -> api.admin.service.v1.OrganizationItem
+	1,  // 112: api.admin.service.v1.AdminService.UpdateOrganization:output_type -> api.admin.service.v1.OrganizationItem
+	78, // 113: api.admin.service.v1.AdminService.DelOrganization:output_type -> google.protobuf.Empty
+	6,  // 114: api.admin.service.v1.AdminService.GetOrganizationMembers:output_type -> api.admin.service.v1.GetOrganizationMembersReply
+	6,  // 115: api.admin.service.v1.AdminService.SaveOrganizationMembers:output_type -> api.admin.service.v1.GetOrganizationMembersReply
+	10, // 116: api.admin.service.v1.AdminService.GetOrganizationPermissionScope:output_type -> api.admin.service.v1.OrganizationPermissionScopeReply
+	10, // 117: api.admin.service.v1.AdminService.SaveOrganizationPermissionScope:output_type -> api.admin.service.v1.OrganizationPermissionScopeReply
+	12, // 118: api.admin.service.v1.AdminService.GetCurrentPermissionCatalog:output_type -> api.admin.service.v1.OrganizationPermissionCatalogReply
+	12, // 119: api.admin.service.v1.AdminService.GetOrganizationPermissionCatalog:output_type -> api.admin.service.v1.OrganizationPermissionCatalogReply
+	14, // 120: api.admin.service.v1.AdminService.GetMyOrganizations:output_type -> api.admin.service.v1.GetMyOrganizationsReply
+	16, // 121: api.admin.service.v1.AdminService.SwitchCurrentOrganization:output_type -> api.admin.service.v1.CurrentOrganizationReply
+	20, // 122: api.admin.service.v1.AdminService.GetDeptList:output_type -> api.admin.service.v1.GetDeptListReply
+	18, // 123: api.admin.service.v1.AdminService.AddDept:output_type -> api.admin.service.v1.DeptListItem
+	18, // 124: api.admin.service.v1.AdminService.UpdateDept:output_type -> api.admin.service.v1.DeptListItem
+	78, // 125: api.admin.service.v1.AdminService.DelDept:output_type -> google.protobuf.Empty
+	58, // 126: api.admin.service.v1.AdminService.GetCurrentUserMenus:output_type -> api.admin.service.v1.GetCurrentUserMenusReply
+	56, // 127: api.admin.service.v1.AdminService.GetSysMenuList:output_type -> api.admin.service.v1.GetSysMenuListReply
+	60, // 128: api.admin.service.v1.AdminService.ListMenus:output_type -> api.admin.service.v1.ListMenusReply
+	62, // 129: api.admin.service.v1.AdminService.GetWalkRoute:output_type -> api.admin.service.v1.GetWalkRouteReply
+	62, // 130: api.admin.service.v1.AdminService.GetSelfWalkRoute:output_type -> api.admin.service.v1.GetWalkRouteReply
+	64, // 131: api.admin.service.v1.AdminService.IsMenuNameExists:output_type -> api.admin.service.v1.IsMenuNameExistsReply
+	66, // 132: api.admin.service.v1.AdminService.IsMenuPathExists:output_type -> api.admin.service.v1.IsMenuPathExistsReply
+	78, // 133: api.admin.service.v1.AdminService.CreateMenu:output_type -> google.protobuf.Empty
+	78, // 134: api.admin.service.v1.AdminService.UpdateMenu:output_type -> google.protobuf.Empty
+	78, // 135: api.admin.service.v1.AdminService.DeleteMenu:output_type -> google.protobuf.Empty
+	69, // 136: api.admin.service.v1.AdminService.GetServiceRegistryList:output_type -> api.admin.service.v1.GetServiceRegistryListReply
+	71, // 137: api.admin.service.v1.AdminService.GetProjectionSourceStatusList:output_type -> api.admin.service.v1.GetProjectionSourceStatusListReply
+	78, // 138: api.admin.service.v1.AdminService.CreateSysLog:output_type -> google.protobuf.Empty
+	75, // 139: api.admin.service.v1.AdminService.GetSysLogList:output_type -> api.admin.service.v1.GetSysLogListReply
+	77, // 140: api.admin.service.v1.AdminService.GetSysLogInfo:output_type -> api.admin.service.v1.GetSysLogInfoReply
+	85, // [85:141] is the sub-list for method output_type
+	29, // [29:85] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_admin_service_v1_admin_proto_init() }
@@ -6374,17 +6526,17 @@ func file_admin_service_v1_admin_proto_init() {
 	if File_admin_service_v1_admin_proto != nil {
 		return
 	}
-	file_admin_service_v1_admin_proto_msgTypes[52].OneofWrappers = []any{}
-	file_admin_service_v1_admin_proto_msgTypes[53].OneofWrappers = []any{}
+	file_admin_service_v1_admin_proto_msgTypes[54].OneofWrappers = []any{}
 	file_admin_service_v1_admin_proto_msgTypes[55].OneofWrappers = []any{}
 	file_admin_service_v1_admin_proto_msgTypes[57].OneofWrappers = []any{}
+	file_admin_service_v1_admin_proto_msgTypes[59].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admin_service_v1_admin_proto_rawDesc), len(file_admin_service_v1_admin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   76,
+			NumMessages:   78,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

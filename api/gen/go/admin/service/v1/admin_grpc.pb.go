@@ -28,6 +28,7 @@ const (
 	AdminService_AddApi_FullMethodName                           = "/api.admin.service.v1.AdminService/AddApi"
 	AdminService_UpdateApi_FullMethodName                        = "/api.admin.service.v1.AdminService/UpdateApi"
 	AdminService_DelApi_FullMethodName                           = "/api.admin.service.v1.AdminService/DelApi"
+	AdminService_ListUnregisteredWalkRoutes_FullMethodName       = "/api.admin.service.v1.AdminService/ListUnregisteredWalkRoutes"
 	AdminService_GetResourceList_FullMethodName                  = "/api.admin.service.v1.AdminService/GetResourceList"
 	AdminService_AddResource_FullMethodName                      = "/api.admin.service.v1.AdminService/AddResource"
 	AdminService_UpdateResource_FullMethodName                   = "/api.admin.service.v1.AdminService/UpdateResource"
@@ -89,6 +90,7 @@ type AdminServiceClient interface {
 	AddApi(ctx context.Context, in *ApiListItem, opts ...grpc.CallOption) (*ApiListItem, error)
 	UpdateApi(ctx context.Context, in *ApiListItem, opts ...grpc.CallOption) (*ApiListItem, error)
 	DelApi(ctx context.Context, in *DeleteApi, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	ListUnregisteredWalkRoutes(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListUnregisteredWalkRoutesReply, error)
 	GetResourceList(ctx context.Context, in *GetResourcePageParams, opts ...grpc.CallOption) (*GetResourceListByPageReply, error)
 	AddResource(ctx context.Context, in *ResourceListItem, opts ...grpc.CallOption) (*ResourceListItem, error)
 	UpdateResource(ctx context.Context, in *ResourceListItem, opts ...grpc.CallOption) (*ResourceListItem, error)
@@ -220,6 +222,16 @@ func (c *adminServiceClient) DelApi(ctx context.Context, in *DeleteApi, opts ...
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, AdminService_DelApi_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *adminServiceClient) ListUnregisteredWalkRoutes(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListUnregisteredWalkRoutesReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUnregisteredWalkRoutesReply)
+	err := c.cc.Invoke(ctx, AdminService_ListUnregisteredWalkRoutes_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -708,6 +720,7 @@ type AdminServiceServer interface {
 	AddApi(context.Context, *ApiListItem) (*ApiListItem, error)
 	UpdateApi(context.Context, *ApiListItem) (*ApiListItem, error)
 	DelApi(context.Context, *DeleteApi) (*emptypb.Empty, error)
+	ListUnregisteredWalkRoutes(context.Context, *emptypb.Empty) (*ListUnregisteredWalkRoutesReply, error)
 	GetResourceList(context.Context, *GetResourcePageParams) (*GetResourceListByPageReply, error)
 	AddResource(context.Context, *ResourceListItem) (*ResourceListItem, error)
 	UpdateResource(context.Context, *ResourceListItem) (*ResourceListItem, error)
@@ -788,6 +801,9 @@ func (UnimplementedAdminServiceServer) UpdateApi(context.Context, *ApiListItem) 
 }
 func (UnimplementedAdminServiceServer) DelApi(context.Context, *DeleteApi) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DelApi not implemented")
+}
+func (UnimplementedAdminServiceServer) ListUnregisteredWalkRoutes(context.Context, *emptypb.Empty) (*ListUnregisteredWalkRoutesReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListUnregisteredWalkRoutes not implemented")
 }
 func (UnimplementedAdminServiceServer) GetResourceList(context.Context, *GetResourcePageParams) (*GetResourceListByPageReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetResourceList not implemented")
@@ -1091,6 +1107,24 @@ func _AdminService_DelApi_Handler(srv interface{}, ctx context.Context, dec func
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AdminServiceServer).DelApi(ctx, req.(*DeleteApi))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AdminService_ListUnregisteredWalkRoutes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).ListUnregisteredWalkRoutes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_ListUnregisteredWalkRoutes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).ListUnregisteredWalkRoutes(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1979,6 +2013,10 @@ var AdminService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DelApi",
 			Handler:    _AdminService_DelApi_Handler,
+		},
+		{
+			MethodName: "ListUnregisteredWalkRoutes",
+			Handler:    _AdminService_ListUnregisteredWalkRoutes_Handler,
 		},
 		{
 			MethodName: "GetResourceList",

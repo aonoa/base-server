@@ -55,6 +55,7 @@ const OperationAdminServiceGetUserRoleBinding = "/api.admin.service.v1.AdminServ
 const OperationAdminServiceGetWalkRoute = "/api.admin.service.v1.AdminService/GetWalkRoute"
 const OperationAdminServiceIsMenuNameExists = "/api.admin.service.v1.AdminService/IsMenuNameExists"
 const OperationAdminServiceIsMenuPathExists = "/api.admin.service.v1.AdminService/IsMenuPathExists"
+const OperationAdminServiceListUnregisteredWalkRoutes = "/api.admin.service.v1.AdminService/ListUnregisteredWalkRoutes"
 const OperationAdminServiceListUserRoleBindings = "/api.admin.service.v1.AdminService/ListUserRoleBindings"
 const OperationAdminServiceSaveOrganizationMembers = "/api.admin.service.v1.AdminService/SaveOrganizationMembers"
 const OperationAdminServiceSaveOrganizationPermissionScope = "/api.admin.service.v1.AdminService/SaveOrganizationPermissionScope"
@@ -104,6 +105,7 @@ type AdminServiceHTTPServer interface {
 	GetWalkRoute(context.Context, *emptypb.Empty) (*GetWalkRouteReply, error)
 	IsMenuNameExists(context.Context, *IsMenuNameExistsRequest) (*IsMenuNameExistsReply, error)
 	IsMenuPathExists(context.Context, *IsMenuPathExistsRequest) (*IsMenuPathExistsReply, error)
+	ListUnregisteredWalkRoutes(context.Context, *emptypb.Empty) (*ListUnregisteredWalkRoutesReply, error)
 	ListUserRoleBindings(context.Context, *emptypb.Empty) (*ListUserRoleBindingsReply, error)
 	SaveOrganizationMembers(context.Context, *SaveOrganizationMembersRequest) (*GetOrganizationMembersReply, error)
 	SaveOrganizationPermissionScope(context.Context, *SaveOrganizationPermissionScopeRequest) (*OrganizationPermissionScopeReply, error)
@@ -128,6 +130,7 @@ func RegisterAdminServiceHTTPServer(s *http.Server, srv AdminServiceHTTPServer) 
 	r.POST("/admin-api/v1/apis", _AdminService_AddApi0_HTTP_Handler(srv))
 	r.PUT("/admin-api/v1/apis/{id}", _AdminService_UpdateApi0_HTTP_Handler(srv))
 	r.DELETE("/admin-api/v1/apis/{id}", _AdminService_DelApi0_HTTP_Handler(srv))
+	r.GET("/admin-api/v1/walk-routes/unregistered", _AdminService_ListUnregisteredWalkRoutes0_HTTP_Handler(srv))
 	r.GET("/admin-api/v1/resources", _AdminService_GetResourceList0_HTTP_Handler(srv))
 	r.POST("/admin-api/v1/resources", _AdminService_AddResource0_HTTP_Handler(srv))
 	r.PUT("/admin-api/v1/resources/{id}", _AdminService_UpdateResource0_HTTP_Handler(srv))
@@ -341,6 +344,25 @@ func _AdminService_DelApi0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx htt
 			return err
 		}
 		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AdminService_ListUnregisteredWalkRoutes0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAdminServiceListUnregisteredWalkRoutes)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListUnregisteredWalkRoutes(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListUnregisteredWalkRoutesReply)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1221,6 +1243,7 @@ type AdminServiceHTTPClient interface {
 	GetWalkRoute(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *GetWalkRouteReply, err error)
 	IsMenuNameExists(ctx context.Context, req *IsMenuNameExistsRequest, opts ...http.CallOption) (rsp *IsMenuNameExistsReply, err error)
 	IsMenuPathExists(ctx context.Context, req *IsMenuPathExistsRequest, opts ...http.CallOption) (rsp *IsMenuPathExistsReply, err error)
+	ListUnregisteredWalkRoutes(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *ListUnregisteredWalkRoutesReply, err error)
 	ListUserRoleBindings(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *ListUserRoleBindingsReply, err error)
 	SaveOrganizationMembers(ctx context.Context, req *SaveOrganizationMembersRequest, opts ...http.CallOption) (rsp *GetOrganizationMembersReply, err error)
 	SaveOrganizationPermissionScope(ctx context.Context, req *SaveOrganizationPermissionScopeRequest, opts ...http.CallOption) (rsp *OrganizationPermissionScopeReply, err error)
@@ -1690,6 +1713,19 @@ func (c *AdminServiceHTTPClientImpl) IsMenuPathExists(ctx context.Context, in *I
 	pattern := "/admin-api/v1/menus/path-exists"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationAdminServiceIsMenuPathExists))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *AdminServiceHTTPClientImpl) ListUnregisteredWalkRoutes(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*ListUnregisteredWalkRoutesReply, error) {
+	var out ListUnregisteredWalkRoutesReply
+	pattern := "/admin-api/v1/walk-routes/unregistered"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationAdminServiceListUnregisteredWalkRoutes))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

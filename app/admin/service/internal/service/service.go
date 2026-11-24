@@ -207,6 +207,14 @@ func (s *AdminService) GetWalkRoute(ctx context.Context, req *emptypb.Empty) (*v
 	return s.uc.GetWalkRoute(ctx, selfItems...)
 }
 
+func (s *AdminService) ListUnregisteredWalkRoutes(ctx context.Context, req *emptypb.Empty) (*v1.ListUnregisteredWalkRoutesReply, error) {
+	selfItems, err := tools.WalkHTTPRoutes(s.RestServer)
+	if err != nil {
+		return nil, err
+	}
+	return s.uc.ListUnregisteredWalkRoutes(ctx, selfItems...)
+}
+
 func (s *AdminService) GetSelfWalkRoute(ctx context.Context, req *emptypb.Empty) (*v1.GetWalkRouteReply, error) {
 	items, err := tools.WalkHTTPRoutes(s.RestServer)
 	if err != nil {
