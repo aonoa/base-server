@@ -3,7 +3,7 @@ package tools
 import (
 	"context"
 	"crypto/md5"
-	"crypto/sha1"
+	"crypto/subtle"
 	"encoding/hex"
 	"errors"
 	"sort"
@@ -13,6 +13,7 @@ import (
 	"base-server/pkg/authx"
 
 	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
+	"golang.org/x/crypto/bcrypt"
 )
 
 // GetUserId 从jwt中获取userID
@@ -20,13 +21,34 @@ func GetUserId(ctx context.Context) string {
 	return authx.UserID(ctx)
 }
 
-// UserPasswdEncrypt 将用户密码加密
-func UserPasswdEncrypt(passwd, salt string) string {
-	// 数据库不方便使用明文密码，在此处自定义加密逻辑
-	h := sha1.New()
-	h.Write([]byte(passwd))
-	ciphertext := h.Sum(nil)
-	return string(ciphertext)
+// HashPassword 使用 bcrypt 生成不可逆的密码哈希。
+func HashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return "", err
+	}
+	return string(hash), nil
+}
+
+// IsPasswordHash 判断数据库中的密码是否已经使用 bcrypt 哈希。
+func IsPasswordHash(password string) bool {
+	return strings.HasPrefix(password, "$2a$") ||
+		strings.HasPrefix(password, "$2b$") ||
+		strings.HasPrefix(password, "$2x$") ||
+		strings.HasPrefix(password, "$2y$")
+}
+
+// VerifyPassword 校验密码，同时兼容尚未迁移的历史明文密码。
+func VerifyPassword(storedPassword, password string) bool {
+	if IsPasswordHash(storedPassword) {
+		return bcrypt.CompareHashAndPassword([]byte(storedPassword), []byte(password)) == nil
+	}
+	return subtle.ConstantTimeCompare([]byte(storedPassword), []byte(password)) == 1
+}
+
+// IsLegacyPlaintextPassword 判断数据库值是否是可以安全迁移的明文密码。
+func IsLegacyPlaintextPassword(password string) bool {
+	return !IsPasswordHash(password)
 }
 
 func DeptStrSplitToInt(dept string) (int64, error) {

@@ -48,11 +48,44 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 		return nil, nil, err
 	}
 	d := &Data{db: client}
+	if err := migrateLegacyUserPasswords(context.Background(), client, helper); err != nil {
+		helper.Errorf("failed migrating legacy user passwords: %v", err)
+	}
 	cleanup := func() {
 		helper.Info("closing the data resources")
 		_ = d.db.Close()
 	}
 	return d, cleanup, nil
+}
+
+// migrateLegacyUserPasswords 将历史上以明文保存的用户密码一次性迁移为 bcrypt 哈希。
+func migrateLegacyUserPasswords(ctx context.Context, client *ent.Client, logger *log.Helper) error {
+	accounts, err := client.User.Query().
+		Select(user.FieldID, user.FieldPassword).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	migrated := 0
+	for _, account := range accounts {
+		if !tools.IsLegacyPlaintextPassword(account.Password) {
+			continue
+		}
+		passwordHash, hashErr := tools.HashPassword(account.Password)
+		if hashErr != nil {
+			return hashErr
+		}
+		if updateErr := client.User.UpdateOneID(account.ID).
+			SetPassword(passwordHash).
+			Exec(entcache.Evict(ctx)); updateErr != nil {
+			return updateErr
+		}
+		migrated++
+	}
+	if migrated > 0 && logger != nil {
+		logger.Infof("migrated %d legacy user passwords to bcrypt", migrated)
+	}
+	return nil
 }
 
 type userRepo struct {
@@ -111,13 +144,17 @@ func (r *userRepo) GetUserList(ctx context.Context, req *v1.GetUserParams) ([]*e
 }
 
 func (r *userRepo) AddUser(ctx context.Context, req *v1.UserListItem) (*ent.User, error) {
+	passwordHash, err := tools.HashPassword(req.Password)
+	if err != nil {
+		return nil, err
+	}
 	payload, _ := json.Marshal(struct {
 		Email string `json:"email"`
 	}{Email: req.Email})
 	cmd := r.data.db.User.Create().
 		SetUsername(req.Username).
 		SetAvatar(defaultAvatar(req.Avatar)).
-		SetPassword(req.Password).
+		SetPassword(passwordHash).
 		SetNickname(req.Nickname).
 		SetStatus(int8(req.Status)).
 		SetDesc(req.Remark).
@@ -133,6 +170,13 @@ func (r *userRepo) UpdateUser(ctx context.Context, id *uuid.UUID, req *v1.UserLi
 		SetAvatar(defaultAvatar(req.Avatar)).
 		SetStatus(int8(req.Status)).
 		SetDesc(req.Remark)
+	if req.Password != "" {
+		passwordHash, err := tools.HashPassword(req.Password)
+		if err != nil {
+			return nil, err
+		}
+		cmd.SetPassword(passwordHash)
+	}
 	return cmd.Save(ctx)
 }
 
@@ -154,18 +198,41 @@ func (r *userRepo) ChangePassword(ctx context.Context, uid *uuid.UUID, passwordO
 	if err != nil {
 		return err
 	}
-	if password != passwordOld {
+	if !tools.VerifyPassword(password, passwordOld) {
 		return kratoserrors.New(500, "password_err", "password err")
 	}
-	_, err = r.data.db.User.UpdateOneID(*uid).SetPassword(passwordNew).Save(entcache.Evict(ctx))
+	passwordHash, err := tools.HashPassword(passwordNew)
+	if err != nil {
+		return err
+	}
+	_, err = r.data.db.User.UpdateOneID(*uid).SetPassword(passwordHash).Save(entcache.Evict(ctx))
 	return err
 }
 
 func (r *userRepo) ValidateUserAuth(ctx context.Context, username, password string) (*ent.User, error) {
-	return r.data.db.User.Query().
+	account, err := r.data.db.User.Query().
 		Unique(false).
-		Where(user.And(user.UsernameEQ(username), user.PasswordEQ(password))).
+		Where(user.UsernameEQ(username)).
 		First(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !tools.VerifyPassword(account.Password, password) {
+		return nil, kratoserrors.New(500, "password_err", "password err")
+	}
+
+	// 历史明文密码在登录成功后自动升级为 bcrypt 哈希。
+	if !tools.IsPasswordHash(account.Password) {
+		passwordHash, hashErr := tools.HashPassword(password)
+		if hashErr != nil {
+			r.log.Errorf("hash legacy password failed, user_id=%s: %v", account.ID, hashErr)
+		} else if _, updateErr := r.data.db.User.UpdateOneID(account.ID).
+			SetPassword(passwordHash).
+			Save(entcache.Evict(ctx)); updateErr != nil {
+			r.log.Errorf("upgrade legacy password failed, user_id=%s: %v", account.ID, updateErr)
+		}
+	}
+	return account, nil
 }
 
 func defaultAvatar(avatar string) string {
