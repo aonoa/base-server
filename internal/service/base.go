@@ -52,7 +52,6 @@ func (s *BaseService) ReLoadPolicy(ctx context.Context, req *emptypb.Empty) (*em
 }
 
 func (s *BaseService) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginReply, error) {
-	//req.Password = tools.UserPasswdEncrypt(req.Password, "")
 	// 检查是否有这个人
 	uid, err := s.uc.Login(ctx, req)
 	if err != nil || uid == uuid.Nil.String() {
