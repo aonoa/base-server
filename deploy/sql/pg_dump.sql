@@ -988,8 +988,8 @@ COPY public.sys_role (id, create_time, update_time, name, value, status, "desc",
 --
 
 COPY public.sys_user (id, create_time, update_time, username, password, nickname, status, avatar, "desc", extension) FROM stdin;
-a0bb672a-a4b1-4ec9-807a-ba11e000d2a4	2025-02-26 18:59:32.728386+08	2025-08-21 23:59:22.110609+08	jack	123456	test1	1	https://q1.qlogo.cn/g?b=qq&nk=190848757&s=640		{"userRole":[{"role":"default"}],"email":"123456"}
-f4f9e258-fa13-4467-95fb-c86019a377f9	2023-05-17 22:29:18.185161+08	2025-08-21 22:54:39.196075+08	vben	123456	admin	1	https://q1.qlogo.cn/g?b=qq&nk=190848757&s=640	test	{"userRole":[{"role":"default"}],"email":"123456"}
+a0bb672a-a4b1-4ec9-807a-ba11e000d2a4	2025-02-26 18:59:32.728386+08	2025-08-21 23:59:22.110609+08	jack	$2a$10$Z2y5nL9Geo.aUKKP4ZipMu6BSzOCT7mVAxhJ2y.qldbSWQWsbg6N.	test1	1	https://q1.qlogo.cn/g?b=qq&nk=190848757&s=640		{"userRole":[{"role":"default"}],"email":"123456"}
+f4f9e258-fa13-4467-95fb-c86019a377f9	2023-05-17 22:29:18.185161+08	2025-08-21 22:54:39.196075+08	vben	$2a$10$Z2y5nL9Geo.aUKKP4ZipMu6BSzOCT7mVAxhJ2y.qldbSWQWsbg6N.	admin	1	https://q1.qlogo.cn/g?b=qq&nk=190848757&s=640	test	{"userRole":[{"role":"default"}],"email":"123456"}
 \.
 
 

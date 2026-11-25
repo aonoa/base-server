@@ -3,6 +3,8 @@ package data
 import (
 	"base-server/internal/conf"
 	"base-server/internal/data/ent"
+	"base-server/internal/data/ent/user"
+	"base-server/internal/tools"
 	"context"
 	"database/sql"
 	"entgo.io/ent/dialect"
@@ -91,6 +93,9 @@ func NewData(conf *conf.Data, logger log.Logger) (*Data, func(), error) {
 		log.Errorf("failed cleaning legacy site message columns: %v", err)
 		return nil, nil, err
 	}
+	if err := migrateLegacyUserPasswords(context.Background(), client, log); err != nil {
+		log.Errorf("failed migrating legacy user passwords: %v", err)
+	}
 
 	//migrate.Create(context.Background(), client.Schema, []*schema.Table{migrate.UsersTable})
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////// 本地缓存
@@ -137,6 +142,36 @@ func NewData(conf *conf.Data, logger log.Logger) (*Data, func(), error) {
 		}
 	}
 	return d, cleanup, nil
+}
+
+// migrateLegacyUserPasswords 将历史上以明文保存的用户密码一次性迁移为 bcrypt 哈希。
+func migrateLegacyUserPasswords(ctx context.Context, client *ent.Client, logger *log.Helper) error {
+	accounts, err := client.User.Query().
+		Select(user.FieldID, user.FieldPassword).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	migrated := 0
+	for _, account := range accounts {
+		if !tools.IsLegacyPlaintextPassword(account.Password) {
+			continue
+		}
+		passwordHash, hashErr := tools.HashPassword(account.Password)
+		if hashErr != nil {
+			return hashErr
+		}
+		if updateErr := client.User.UpdateOneID(account.ID).
+			SetPassword(passwordHash).
+			Exec(ctx); updateErr != nil {
+			return updateErr
+		}
+		migrated++
+	}
+	if migrated > 0 && logger != nil {
+		logger.Infof("migrated %d legacy user passwords to bcrypt", migrated)
+	}
+	return nil
 }
 
 func cleanupSiteMessageLegacyColumns(db *sql.DB) error {

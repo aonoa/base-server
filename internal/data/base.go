@@ -44,17 +44,30 @@ func NewBaseRepo(data *Data, logger log.Logger) biz.BaseRepo {
 
 // Login 根据登陆信息查找用户id
 func (r *baseRepo) Login(ctx context.Context, req *pb.LoginRequest) (string, error) {
-	id, err := r.data.db.User.
+	account, err := r.data.db.User.
 		Query().
 		Unique(false).
-		//Select(user.FieldID).
-		Where(
-			user.And(
-				user.UsernameEQ(req.Username),
-				user.Password(req.Password),
-			),
-		).FirstID(ctx)
-	return id.String(), err
+		Where(user.UsernameEQ(req.Username)).
+		First(ctx)
+	if err != nil {
+		return "", err
+	}
+	if !tools.VerifyPassword(account.Password, req.Password) {
+		return "", errors.New(500, "password_err", "password err")
+	}
+
+	// 历史明文密码在登录成功后自动升级为 bcrypt 哈希。
+	if !tools.IsPasswordHash(account.Password) {
+		passwordHash, hashErr := tools.HashPassword(req.Password)
+		if hashErr != nil {
+			r.log.Errorf("hash legacy password failed, user_id=%s: %v", account.ID, hashErr)
+		} else if _, updateErr := r.data.db.User.UpdateOneID(account.ID).
+			SetPassword(passwordHash).
+			Save(entcache.Evict(ctx)); updateErr != nil {
+			r.log.Errorf("upgrade legacy password failed, user_id=%s: %v", account.ID, updateErr)
+		}
+	}
+	return account.ID.String(), nil
 }
 
 // IsUserExistsByUserName 根据用户名检查用户是否存在
@@ -131,6 +144,10 @@ func (r *baseRepo) GetUserList(ctx context.Context, deptId int64, req *pb.GetUse
 
 // AddUser 新增用户
 func (r *baseRepo) AddUser(ctx context.Context, req *pb.UserListItem) (*ent.User, error) {
+	passwordHash, err := tools.HashPassword(req.Password)
+	if err != nil {
+		return nil, err
+	}
 	// 添加角色关系、添加部门关系
 	userRole, _ := r.data.db.Role.Get(ctx, req.Role)
 
@@ -145,7 +162,7 @@ func (r *baseRepo) AddUser(ctx context.Context, req *pb.UserListItem) (*ent.User
 	return r.data.db.User.Create().
 		SetUsername(req.Username).
 		SetAvatar("https://cdn.jsdelivr.net/gh/BaiMo-zyc/baimo.images@master/img/user-mini.png").
-		SetPassword(req.Password).
+		SetPassword(passwordHash).
 		SetNickname(req.Nickname).
 		SetStatus(int8(req.Status)).
 		SetDesc(req.Remark).
@@ -157,14 +174,21 @@ func (r *baseRepo) AddUser(ctx context.Context, req *pb.UserListItem) (*ent.User
 func (r *baseRepo) UpdateUser(ctx context.Context, id *uuid.UUID, req *pb.UserListItem) (*ent.User, error) {
 	defer r.data.db.User.Query().All(entcache.Evict(ctx))
 	userRole, _ := r.data.db.Role.Get(ctx, req.Role)
-	return r.data.db.User.UpdateOneID(*id).
+	cmd := r.data.db.User.UpdateOneID(*id).
 		SetUsername(req.Username).
 		SetNickname(req.Nickname).
 		SetStatus(int8(req.Status)).
 		SetDesc(req.Remark).
 		ClearRoles(). // 设计的是用户可以有多个角色，这里是为了降低复杂性，让他只能同时拥有一个角色
-		AddRoles(userRole).
-		Save(ctx)
+		AddRoles(userRole)
+	if req.Password != "" {
+		passwordHash, err := tools.HashPassword(req.Password)
+		if err != nil {
+			return nil, err
+		}
+		cmd.SetPassword(passwordHash)
+	}
+	return cmd.Save(ctx)
 }
 
 // GetMenuList 获取菜单列表
@@ -389,11 +413,15 @@ func (r *baseRepo) ChangePassword(ctx context.Context, uid *uuid.UUID, passwordO
 	if err != nil {
 		return err
 	}
-	if password == passwordOld {
-		r.data.db.User.UpdateOneID(*uid).SetPassword(passwordNew).Save(entcache.Evict(ctx))
-		return nil
+	if !tools.VerifyPassword(password, passwordOld) {
+		return errors.New(500, "password_err", "password err")
 	}
-	return errors.New(500, "password err", "password err")
+	passwordHash, err := tools.HashPassword(passwordNew)
+	if err != nil {
+		return err
+	}
+	_, err = r.data.db.User.UpdateOneID(*uid).SetPassword(passwordHash).Save(entcache.Evict(ctx))
+	return err
 }
 
 func getApiListQuery(params *pb.GetApiPageParams, isPage bool) func(s *sql.Selector) {
