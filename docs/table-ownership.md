@@ -420,6 +420,12 @@
 - `admin` 启动后通过 `RegisterPermissionSnapshot`
 - `admin` 日常写操作通过 `ApplyRoleDelta` / `ApplyApiDelta` / `ApplyUserRoleBindingDelta`
 
+并发约定：
+
+- 运行时持有 `casbin.SyncedEnforcer`，`Enforce` 与写入 / 重载由读写锁串行化。
+- 完整快照在新 Enforcer 中构建并持久化成功后才切换运行态实例，不再在线 `ClearPolicy()`。
+- `casbin_rules` 需要 `(ptype, v0..v5)` 业务唯一索引，见 `deploy/migrations/20261127_casbin_rules_dedup.sql`。
+
 ## 7. 当前最容易混淆的点
 
 ### 7.1 Schema 放一起，不代表表归属放一起

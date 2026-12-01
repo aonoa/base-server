@@ -299,9 +299,16 @@ message PolicyUserRoleBinding {
 
 当前代码已实现为：
 
-- `NewEnforcer()` 创建 Enforcer，并开启 `AutoSave`
+- `NewEnforcer()` 创建 `casbin.SyncedEnforcer`，并开启 `AutoSave`
 - `NewAuthUsecase()` 中执行 `LoadPolicy()`
 - 启动阶段不访问 `admin`
+
+### 7.1.1 并发安全与快照切换
+
+- 运行时统一使用 `casbin.SyncedEnforcer`：鉴权 `Enforce` 与管理端写入 / 重载共用同一实例时由读写锁串行化，避免普通 `Enforcer` 破坏 role manager 导致随机 403。
+- `RegisterPermissionSnapshot` 不再对运行态实例执行 `ClearPolicy()`；先在独立的 Enforcer 中构建完整快照并 `SavePolicy()`，全部成功后再一次性替换运行态实例。构建或持久化失败时保留旧策略，鉴权请求不会看到空权限。
+- 用户角色绑定、角色策略均按差量对齐（只补缺失、只删多余），不再使用“先全删再补”的写法，避免短暂零角色 / 零权限窗口。
+- `casbin_rules` 的业务唯一索引由 `deploy/migrations/20261127_casbin_rules_dedup.sql` 补齐；该脚本需在 `auth` 启动过一次后执行。
 
 ### 7.2 源服务启动注册
 

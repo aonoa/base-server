@@ -411,6 +411,13 @@ SELECT last_value FROM pg_sequences WHERE schemaname = 'public' AND sequencename
 ALTER SEQUENCE casbin_rules_id_seq RESTART WITH {max_id + 1};
 ```
 
+升级到包含并发权限修复的版本后，需在 `auth` 启动过一次、`casbin_rules` 已存在时执行一次去重与唯一索引迁移：
+
+```bash
+psql -h <host> -p <port> -U postgres -d <auth_db> -v ON_ERROR_STOP=1 \
+     -f deploy/migrations/20261127_casbin_rules_dedup.sql
+```
+
 当前权限投影链路说明：
 
 - `auth` 启动时只会从本地 `casbin_rules` 执行 `LoadPolicy()`，不会主动回拉 `admin`

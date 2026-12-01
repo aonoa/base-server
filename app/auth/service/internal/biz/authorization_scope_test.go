@@ -2,14 +2,13 @@ package biz
 
 import (
 	"context"
-	"io"
 	"testing"
 
 	v1 "base-server/api/gen/go/auth/service/v1"
 
 	"github.com/casbin/casbin/v2"
 	"github.com/casbin/casbin/v2/model"
-	"github.com/go-kratos/kratos/v2/log"
+	"github.com/casbin/casbin/v2/util"
 )
 
 func TestCheckAuthorizationUsesOrganizationDomain(t *testing.T) {
@@ -17,15 +16,14 @@ func TestCheckAuthorizationUsesOrganizationDomain(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new model: %v", err)
 	}
-	e, err := casbin.NewEnforcer(m)
+	e, err := casbin.NewSyncedEnforcer(m)
 	if err != nil {
 		t.Fatalf("new enforcer: %v", err)
 	}
+	e.AddNamedMatchingFunc("g2", "KeyMatch6", KeyMatch6)
+	e.AddNamedDomainMatchingFunc("g", "KeyMatch", util.KeyMatch)
 
-	uc := &AuthUsecase{
-		e:   e,
-		log: log.NewHelper(log.NewStdLogger(io.Discard)),
-	}
+	uc := newAuthUsecaseForTest(e)
 
 	req := &v1.RegisterPermissionSnapshotRequest{
 		Revision: 1,
@@ -59,7 +57,9 @@ func TestCheckAuthorizationUsesOrganizationDomain(t *testing.T) {
 			},
 		},
 	}
-	uc.applyPermissionSnapshot(req)
+	if err := buildPermissionSnapshot(uc.enforcer(), req); err != nil {
+		t.Fatalf("build permission snapshot: %v", err)
+	}
 
 	allowed, err := uc.CheckAuthorization(context.Background(), &v1.CheckAuthorizationRequest{
 		UserId:         "u1",

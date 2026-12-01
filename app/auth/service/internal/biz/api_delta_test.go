@@ -2,14 +2,13 @@ package biz
 
 import (
 	"context"
-	"io"
 	"testing"
 
 	v1 "base-server/api/gen/go/auth/service/v1"
 
 	"github.com/casbin/casbin/v2"
 	"github.com/casbin/casbin/v2/model"
-	"github.com/go-kratos/kratos/v2/log"
+	"github.com/casbin/casbin/v2/util"
 )
 
 func TestApplyApiDeltaUpdatesGroupingPolicyOnPathChange(t *testing.T) {
@@ -17,18 +16,17 @@ func TestApplyApiDeltaUpdatesGroupingPolicyOnPathChange(t *testing.T) {
 	if err != nil {
 		t.Fatalf("new model: %v", err)
 	}
-	e, err := casbin.NewEnforcer(m)
+	e, err := casbin.NewSyncedEnforcer(m)
 	if err != nil {
 		t.Fatalf("new enforcer: %v", err)
 	}
+	e.AddNamedMatchingFunc("g2", "KeyMatch6", KeyMatch6)
+	e.AddNamedDomainMatchingFunc("g", "KeyMatch", util.KeyMatch)
 
-	uc := &AuthUsecase{
-		e:   e,
-		log: log.NewHelper(log.NewStdLogger(io.Discard)),
-	}
+	uc := newAuthUsecaseForTest(e)
 
 	uc.AddApiToGroup("/auth-api/v1/resources", "data")
-	if ok, err := uc.e.HasNamedGroupingPolicy(ApiToGroup, "/auth-api/v1/resources", "data"); err != nil || !ok {
+	if ok, err := uc.enforcer().HasNamedGroupingPolicy(ApiToGroup, "/auth-api/v1/resources", "data"); err != nil || !ok {
 		t.Fatalf("expected old grouping policy to exist, ok=%v err=%v", ok, err)
 	}
 
@@ -49,10 +47,10 @@ func TestApplyApiDeltaUpdatesGroupingPolicyOnPathChange(t *testing.T) {
 		t.Fatalf("apply api delta: %v", err)
 	}
 
-	if ok, err := uc.e.HasNamedGroupingPolicy(ApiToGroup, "/auth-api/v1/resources", "data"); err != nil || ok {
+	if ok, err := uc.enforcer().HasNamedGroupingPolicy(ApiToGroup, "/auth-api/v1/resources", "data"); err != nil || ok {
 		t.Fatalf("expected old grouping policy to be removed, ok=%v err=%v", ok, err)
 	}
-	if ok, err := uc.e.HasNamedGroupingPolicy(ApiToGroup, "/admin-api/v1/resources", "data"); err != nil || !ok {
+	if ok, err := uc.enforcer().HasNamedGroupingPolicy(ApiToGroup, "/admin-api/v1/resources", "data"); err != nil || !ok {
 		t.Fatalf("expected new grouping policy to exist, ok=%v err=%v", ok, err)
 	}
 }

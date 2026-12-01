@@ -10,6 +10,7 @@ import (
 	"github.com/casbin/casbin/v2"
 	"github.com/casbin/casbin/v2/model"
 	"github.com/casbin/casbin/v2/persist"
+	"github.com/casbin/casbin/v2/util"
 	"github.com/go-kratos/kratos/v2/log"
 )
 
@@ -20,7 +21,13 @@ func (noopAdapter) SavePolicy(model model.Model) error { return nil }
 func (noopAdapter) AddPolicy(sec string, ptype string, rule []string) error {
 	return nil
 }
+func (noopAdapter) AddPolicies(sec string, ptype string, rules [][]string) error {
+	return nil
+}
 func (noopAdapter) RemovePolicy(sec string, ptype string, rule []string) error {
+	return nil
+}
+func (noopAdapter) RemovePolicies(sec string, ptype string, rules [][]string) error {
 	return nil
 }
 func (noopAdapter) RemoveFilteredPolicy(sec string, ptype string, fieldIndex int, fieldValues ...string) error {
@@ -28,6 +35,7 @@ func (noopAdapter) RemoveFilteredPolicy(sec string, ptype string, fieldIndex int
 }
 
 var _ persist.Adapter = noopAdapter{}
+var _ persist.BatchAdapter = noopAdapter{}
 
 func newTestAuthUsecase(t *testing.T) *AuthUsecase {
 	t.Helper()
@@ -35,16 +43,20 @@ func newTestAuthUsecase(t *testing.T) *AuthUsecase {
 	if err != nil {
 		t.Fatalf("new model: %v", err)
 	}
-	e, err := casbin.NewEnforcer(m)
+	e, err := casbin.NewSyncedEnforcer(m)
 	if err != nil {
 		t.Fatalf("new enforcer: %v", err)
 	}
 	e.AddNamedMatchingFunc("g2", "KeyMatch6", KeyMatch6)
+	e.AddNamedDomainMatchingFunc("g", "KeyMatch", util.KeyMatch)
 	e.SetAdapter(noopAdapter{})
-	return &AuthUsecase{
-		e:   e,
-		log: log.NewHelper(log.NewStdLogger(io.Discard)),
-	}
+	return newAuthUsecaseForTest(e)
+}
+
+func newAuthUsecaseForTest(e *casbin.SyncedEnforcer) *AuthUsecase {
+	uc := &AuthUsecase{log: log.NewHelper(log.NewStdLogger(io.Discard))}
+	uc.e.Store(e)
+	return uc
 }
 
 func TestRegisterPermissionSnapshotRebuildsFullProjection(t *testing.T) {

@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	v1 "base-server/api/gen/go/auth/service/v1"
@@ -79,18 +80,23 @@ type AuthRepo interface {
 
 type AuthUsecase struct {
 	repo         AuthRepo
-	e            *casbin.Enforcer
+	e            atomic.Pointer[casbin.SyncedEnforcer]
 	key          string
 	log          *log.Helper
 	projectionMu sync.Mutex
 }
 
-func NewAuthUsecase(repo AuthRepo, e *casbin.Enforcer, logger log.Logger, auth *conf.Auth) *AuthUsecase {
-	uc := &AuthUsecase{repo: repo, e: e, key: auth.ApiKey, log: log.NewHelper(logger)}
-	if err := uc.e.LoadPolicy(); err != nil {
+func NewAuthUsecase(repo AuthRepo, e *casbin.SyncedEnforcer, logger log.Logger, auth *conf.Auth) *AuthUsecase {
+	uc := &AuthUsecase{repo: repo, key: auth.ApiKey, log: log.NewHelper(logger)}
+	uc.e.Store(e)
+	if err := uc.enforcer().LoadPolicy(); err != nil {
 		uc.log.Error(err)
 	}
 	return uc
+}
+
+func (uc *AuthUsecase) enforcer() *casbin.SyncedEnforcer {
+	return uc.e.Load()
 }
 
 func KeyMatch6(key1 string, key2 string) bool {
@@ -112,16 +118,38 @@ func mustCompile(expr string) *regexp.Regexp {
 	return re
 }
 
-func NewEnforcer(confData *conf.Data) *casbin.Enforcer {
-	m, _ := model.NewModelFromString(textModel)
+func NewEnforcer(confData *conf.Data) *casbin.SyncedEnforcer {
+	m, err := model.NewModelFromString(textModel)
+	if err != nil {
+		panic(err)
+	}
 	a, err := adapter.NewAdapter(confData.Database.Driver, confData.Database.Source)
 	if err != nil {
 		panic(err)
 	}
-	e, _ := casbin.NewEnforcer(m, a)
+	e, err := casbin.NewSyncedEnforcer(m, a)
+	if err != nil {
+		panic(err)
+	}
 	e.EnableAutoSave(true)
 	e.AddNamedMatchingFunc("g2", "KeyMatch6", KeyMatch6)
+	e.AddNamedDomainMatchingFunc("g", "KeyMatch", util.KeyMatch)
 	return e
+}
+
+// newSyncedEnforcerFrom 基于已有模型与适配器创建一个未加载策略的新 Enforcer，
+// 用于先构建完整快照、成功后再一次性替换运行态实例，避免 ClearPolicy 的权限空窗。
+func newSyncedEnforcerFrom(source *casbin.SyncedEnforcer) (*casbin.SyncedEnforcer, error) {
+	m := source.GetModel().Copy()
+	m.ClearPolicy()
+	e, err := casbin.NewSyncedEnforcer(m, source.GetAdapter())
+	if err != nil {
+		return nil, err
+	}
+	e.EnableAutoSave(true)
+	e.AddNamedMatchingFunc("g2", "KeyMatch6", KeyMatch6)
+	e.AddNamedDomainMatchingFunc("g", "KeyMatch", util.KeyMatch)
+	return e, nil
 }
 
 func (uc *AuthUsecase) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginReply, error) {
@@ -211,11 +239,18 @@ func (uc *AuthUsecase) RegisterPermissionSnapshot(ctx context.Context, req *v1.R
 	}
 	uc.projectionMu.Lock()
 	defer uc.projectionMu.Unlock()
-	uc.e.ClearPolicy()
-	uc.applyPermissionSnapshot(req)
-	if err := uc.e.SavePolicy(); err != nil {
+	next, err := newSyncedEnforcerFrom(uc.enforcer())
+	if err != nil {
 		return err
 	}
+	if err := buildPermissionSnapshot(next, req); err != nil {
+		return err
+	}
+	if err := next.SavePolicy(); err != nil {
+		return err
+	}
+	// 快照构建与持久化全部成功后，才切换运行态实例；读取方看到的仍是旧策略或完整新策略。
+	uc.e.Store(next)
 	uc.log.Infof("permission snapshot applied source=%s revision=%d roles=%d apis=%d bindings=%d mode=domain-clear-all", req.SourceService, req.Revision, len(req.Roles), len(req.Apis), len(req.Bindings))
 	return nil
 }
@@ -312,15 +347,50 @@ func (uc *AuthUsecase) ApplyUserRoleBindingDelta(ctx context.Context, req *v1.Ap
 }
 
 func (uc *AuthUsecase) AddUserRoles(user string, roles []string) {
-	uc.AddDomainUserRoles(user, DefaultOrganizationID, roles)
+	uc.SyncDomainUserRoles(user, DefaultOrganizationID, roles)
 }
 
 func (uc *AuthUsecase) AddDomainUserRoles(user, domain string, roles []string) {
 	domain = organizationDomain(domain)
 	for _, roleValue := range roles {
-		_, err := uc.e.AddNamedGroupingPolicy(UserToRole, user, roleValue, domain)
+		_, err := uc.enforcer().AddNamedGroupingPolicy(UserToRole, user, roleValue, domain)
 		if err != nil {
 			uc.log.Error(err)
+		}
+	}
+}
+
+// SyncUserRoles 对单个用户的角色做差量对齐：只补缺失、只删多余。
+func (uc *AuthUsecase) SyncUserRoles(user string, roles []string) {
+	uc.SyncDomainUserRoles(user, DefaultOrganizationID, roles)
+}
+
+// SyncDomainUserRoles 在指定组织域内差量对齐用户角色，避免先删后加造成短暂 403。
+func (uc *AuthUsecase) SyncDomainUserRoles(user, domain string, roles []string) {
+	domain = organizationDomain(domain)
+	current, err := uc.enforcer().GetFilteredNamedGroupingPolicy(UserToRole, 0, user)
+	if err != nil {
+		uc.log.Errorf("query casbin roles of user %s failed: %v", user, err)
+		return
+	}
+	want := make(map[string]struct{}, len(roles))
+	for _, role := range roles {
+		want[role] = struct{}{}
+	}
+	for _, rule := range current {
+		if len(rule) < 3 || rule[2] != domain {
+			continue
+		}
+		if _, ok := want[rule[1]]; ok {
+			continue
+		}
+		if _, err := uc.enforcer().RemoveNamedGroupingPolicy(UserToRole, rule[0], rule[1], rule[2]); err != nil {
+			uc.log.Errorf("remove stale casbin role %v failed: %v", rule, err)
+		}
+	}
+	for roleValue := range want {
+		if _, err := uc.enforcer().AddNamedGroupingPolicy(UserToRole, user, roleValue, domain); err != nil {
+			uc.log.Errorf("add casbin role %s -> %s failed: %v", user, roleValue, err)
 		}
 	}
 }
@@ -330,7 +400,7 @@ func (uc *AuthUsecase) AddApiToGroup(apiPath, apiGroup string) {
 }
 
 func (uc *AuthUsecase) AddAPIToGroup(apiPath, apiGroup string) {
-	_, err := uc.e.AddNamedGroupingPolicy(ApiToGroup, apiPath, apiGroup)
+	_, err := uc.enforcer().AddNamedGroupingPolicy(ApiToGroup, apiPath, apiGroup)
 	if err != nil {
 		uc.log.Error(err)
 	}
@@ -345,7 +415,7 @@ func (uc *AuthUsecase) AddDomainPolicy(domain, roleValue, typeStr, dataGroup, me
 	if typeStr == "api" {
 		policyType = PolicyUserToApi
 	}
-	_, err := uc.e.AddNamedPolicy(policyType, roleValue, organizationDomain(domain), dataGroup, method)
+	_, err := uc.enforcer().AddNamedPolicy(policyType, roleValue, organizationDomain(domain), dataGroup, method)
 	if err != nil {
 		uc.log.Error(err)
 	}
@@ -356,15 +426,61 @@ func (uc *AuthUsecase) AddPolicies(typeStr string, rules [][]string) {
 	if typeStr == "api" {
 		policyType = PolicyUserToApi
 	}
-	_, err := uc.e.AddNamedPolicies(policyType, rules)
+	_, err := uc.enforcer().AddNamedPoliciesEx(policyType, rules)
 	if err != nil {
 		uc.log.Error(err)
 	}
 }
 
+// SyncRolePolicies 对单个角色的策略做差量对齐：只删多余、只补缺失。
+// desired 的 key 与 AddPolicies 的 typeStr 一致，"api" 写 p2，其他写 p。
+func (uc *AuthUsecase) SyncRolePolicies(roleValue string, desired map[string][][]string) {
+	uc.SyncRolePoliciesInDomain(DefaultOrganizationID, roleValue, desired)
+}
+
+func (uc *AuthUsecase) SyncRolePoliciesInDomain(domain, roleValue string, desired map[string][][]string) {
+	domain = organizationDomain(domain)
+	for _, policyType := range []string{PolicyUserToData, PolicyUserToApi} {
+		want := make(map[string][]string)
+		for typeStr, rules := range desired {
+			if policyTypeOf(typeStr) != policyType {
+				continue
+			}
+			for _, rule := range rules {
+				want[strings.Join(rule, "\x00")] = rule
+			}
+		}
+		current, err := uc.enforcer().GetFilteredNamedPolicy(policyType, 0, roleValue)
+		if err != nil {
+			uc.log.Errorf("query casbin policy of role %s failed: %v", roleValue, err)
+			continue
+		}
+		for _, rule := range current {
+			if _, ok := want[strings.Join(rule, "\x00")]; ok {
+				continue
+			}
+			if _, err := uc.enforcer().RemoveNamedPolicy(policyType, rule); err != nil {
+				uc.log.Errorf("remove stale casbin policy %v failed: %v", rule, err)
+			}
+		}
+		for _, rule := range want {
+			if _, err := uc.enforcer().AddNamedPolicy(policyType, rule); err != nil {
+				uc.log.Errorf("add casbin policy %v failed: %v", rule, err)
+			}
+		}
+	}
+}
+
+func policyTypeOf(typeStr string) string {
+	if typeStr == "api" {
+		return PolicyUserToApi
+	}
+	return PolicyUserToData
+}
+
 func (uc *AuthUsecase) enforceWithDefaultRoleFallback(subject, domain, object, action string) (bool, error) {
 	domain = organizationDomain(domain)
-	allowed, err := uc.e.Enforce(RoleToApiEnforceContext, subject, domain, object, action)
+	allowed, err := uc.enforcer().Enforce(RoleToApiEnforceContext, subject, domain, object, action)
 	if err != nil || allowed {
 		return allowed, err
 	}
@@ -376,7 +492,7 @@ func (uc *AuthUsecase) enforceWithDefaultRoleFallback(subject, domain, object, a
 }
 
 func (uc *AuthUsecase) hasExplicitRoleBinding(subject, domain string) (bool, error) {
-	policies, err := uc.e.GetFilteredNamedGroupingPolicy(UserToRole, 0, subject)
+	policies, err := uc.enforcer().GetFilteredNamedGroupingPolicy(UserToRole, 0, subject)
 	if err != nil {
 		return false, err
 	}
@@ -398,7 +514,7 @@ func (uc *AuthUsecase) isDefaultRoleAllowed(domain, object, action string) (bool
 			continue
 		}
 		resourceGroup := apiGroup[1]
-		policies, err := uc.e.GetFilteredNamedPolicy(PolicyUserToApi, 0, "default", organizationDomain(domain), resourceGroup)
+		policies, err := uc.enforcer().GetFilteredNamedPolicy(PolicyUserToApi, 0, "default", organizationDomain(domain), resourceGroup)
 		if err != nil {
 			return false, err
 		}
@@ -415,7 +531,7 @@ func (uc *AuthUsecase) isDefaultRoleAllowed(domain, object, action string) (bool
 }
 
 func (uc *AuthUsecase) matchingAPIGroups(object string) ([][]string, error) {
-	apiGroups, err := uc.e.GetNamedGroupingPolicy(ApiToGroup)
+	apiGroups, err := uc.enforcer().GetNamedGroupingPolicy(ApiToGroup)
 	if err != nil {
 		return nil, err
 	}
@@ -434,19 +550,19 @@ func (uc *AuthUsecase) matchingAPIGroups(object string) ([][]string, error) {
 func (uc *AuthUsecase) renameRoleBindings(oldDomain, oldRole, newDomain, newRole string) {
 	oldDomain = organizationDomain(oldDomain)
 	newDomain = organizationDomain(newDomain)
-	namedGroupingPolicy, err := uc.e.GetFilteredNamedGroupingPolicy(UserToRole, 1, oldRole, oldDomain)
+	namedGroupingPolicy, err := uc.enforcer().GetFilteredNamedGroupingPolicy(UserToRole, 1, oldRole, oldDomain)
 	if err == nil && len(namedGroupingPolicy) > 0 {
 		rules := make([][]string, 0, len(namedGroupingPolicy))
 		for _, policy := range namedGroupingPolicy {
 			rules = append(rules, []string{policy[0], newRole, newDomain})
 		}
-		if _, err = uc.e.UpdateNamedGroupingPolicies(UserToRole, namedGroupingPolicy, rules); err != nil {
+		if _, err = uc.enforcer().UpdateNamedGroupingPolicies(UserToRole, namedGroupingPolicy, rules); err != nil {
 			uc.log.Error(err)
 		}
 	}
 
 	for _, policyType := range []string{PolicyUserToData, PolicyUserToApi} {
-		policyList, err := uc.e.GetFilteredNamedPolicy(policyType, 0, oldRole, oldDomain)
+		policyList, err := uc.enforcer().GetFilteredNamedPolicy(policyType, 0, oldRole, oldDomain)
 		if err != nil || len(policyList) == 0 {
 			continue
 		}
@@ -454,7 +570,7 @@ func (uc *AuthUsecase) renameRoleBindings(oldDomain, oldRole, newDomain, newRole
 		for _, policy := range policyList {
 			rules = append(rules, []string{newRole, newDomain, policy[2], policy[3]})
 		}
-		if _, err = uc.e.UpdateNamedPolicies(policyType, policyList, rules); err != nil {
+		if _, err = uc.enforcer().UpdateNamedPolicies(policyType, policyList, rules); err != nil {
 			uc.log.Error(err)
 		}
 	}
@@ -462,17 +578,17 @@ func (uc *AuthUsecase) renameRoleBindings(oldDomain, oldRole, newDomain, newRole
 
 func (uc *AuthUsecase) removeRolePolicies(domain, role string) {
 	domain = organizationDomain(domain)
-	if _, err := uc.e.RemoveFilteredNamedPolicy(PolicyUserToData, 0, role, domain); err != nil {
+	if _, err := uc.enforcer().RemoveFilteredNamedPolicy(PolicyUserToData, 0, role, domain); err != nil {
 		uc.log.Error(err)
 	}
-	if _, err := uc.e.RemoveFilteredNamedPolicy(PolicyUserToApi, 0, role, domain); err != nil {
+	if _, err := uc.enforcer().RemoveFilteredNamedPolicy(PolicyUserToApi, 0, role, domain); err != nil {
 		uc.log.Error(err)
 	}
 }
 
 func (uc *AuthUsecase) removeRoleBindings(domain, role string) {
 	domain = organizationDomain(domain)
-	if _, err := uc.e.RemoveFilteredNamedGroupingPolicy(UserToRole, 1, role, domain); err != nil {
+	if _, err := uc.enforcer().RemoveFilteredNamedGroupingPolicy(UserToRole, 1, role, domain); err != nil {
 		uc.log.Error(err)
 	}
 	uc.removeRolePolicies(domain, role)
@@ -481,7 +597,7 @@ func (uc *AuthUsecase) removeRoleBindings(domain, role string) {
 func (uc *AuthUsecase) updateAPIGroup(oldPath, oldGroup, newPath, newGroup string) {
 	oldRule := []string{oldPath, oldGroup}
 	newRule := []string{newPath, newGroup}
-	updated, err := uc.e.UpdateNamedGroupingPolicy(ApiToGroup, oldRule, newRule)
+	updated, err := uc.enforcer().UpdateNamedGroupingPolicy(ApiToGroup, oldRule, newRule)
 	if err != nil {
 		uc.log.Error(err)
 		return
@@ -494,7 +610,7 @@ func (uc *AuthUsecase) updateAPIGroup(oldPath, oldGroup, newPath, newGroup strin
 }
 
 func (uc *AuthUsecase) removeAPIGroup(apiPath, apiGroup string) {
-	if _, err := uc.e.RemoveNamedGroupingPolicy(ApiToGroup, apiPath, apiGroup); err != nil {
+	if _, err := uc.enforcer().RemoveNamedGroupingPolicy(ApiToGroup, apiPath, apiGroup); err != nil {
 		uc.log.Error(err)
 	}
 }
@@ -504,7 +620,7 @@ func (uc *AuthUsecase) removeDataPolicy(typeStr, dataGroup, method string) {
 	if typeStr == "api" {
 		policyType = PolicyUserToApi
 	}
-	if _, err := uc.e.RemoveFilteredNamedPolicy(policyType, 1, typeStr+":"+dataGroup, method); err != nil {
+	if _, err := uc.enforcer().RemoveFilteredNamedPolicy(policyType, 1, typeStr+":"+dataGroup, method); err != nil {
 		uc.log.Error(err)
 	}
 }
@@ -570,12 +686,12 @@ func roleBindingDomain(scope, roleValue string) string {
 func (uc *AuthUsecase) removeUserRoleBinding(userID, domain, roleValue string) {
 	domain = roleBindingDomain(domain, roleValue)
 	if roleValue == "" {
-		if _, err := uc.e.RemoveFilteredNamedGroupingPolicy(UserToRole, 0, userID, domain); err != nil {
+		if _, err := uc.enforcer().RemoveFilteredNamedGroupingPolicy(UserToRole, 0, userID, domain); err != nil {
 			uc.log.Error(err)
 		}
 		return
 	}
-	if _, err := uc.e.RemoveNamedGroupingPolicy(UserToRole, userID, roleValue, domain); err != nil {
+	if _, err := uc.enforcer().RemoveNamedGroupingPolicy(UserToRole, userID, roleValue, domain); err != nil {
 		uc.log.Error(err)
 	}
 }
@@ -593,24 +709,29 @@ func (uc *AuthUsecase) syncRolePolicies(role *v1.PolicyRole) {
 		return
 	}
 	domain := roleDomain(role)
-	uc.removeRolePolicies(domain, role.Value)
-	if !role.Status {
-		return
-	}
+	desired := map[string][][]string{}
 	for _, resource := range role.Resources {
-		if resource == nil || resource.Type == "" || resource.Value == "" {
+		if !role.Status || resource == nil || resource.Type == "" || resource.Value == "" {
 			continue
 		}
-		uc.AddDomainPolicy(domain, role.Value, resource.Type, resource.Value, resource.Method)
+		desired[resource.Type] = append(desired[resource.Type], []string{
+			role.Value,
+			domain,
+			resource.Type + ":" + resource.Value,
+			resource.Method,
+		})
 	}
+	uc.SyncRolePoliciesInDomain(domain, role.Value, desired)
 }
 
-func (uc *AuthUsecase) applyPermissionSnapshot(req *v1.RegisterPermissionSnapshotRequest) {
+func buildPermissionSnapshot(e *casbin.SyncedEnforcer, req *v1.RegisterPermissionSnapshotRequest) error {
 	for _, api := range req.Apis {
 		if api == nil || api.Path == "" || api.ResourcesGroup == "" {
 			continue
 		}
-		uc.AddAPIToGroup(api.Path, api.ResourcesGroup)
+		if _, err := e.AddNamedGroupingPolicy(ApiToGroup, api.Path, api.ResourcesGroup); err != nil {
+			return err
+		}
 	}
 	for _, binding := range req.Bindings {
 		if binding == nil || binding.UserId == "" {
@@ -618,9 +739,31 @@ func (uc *AuthUsecase) applyPermissionSnapshot(req *v1.RegisterPermissionSnapsho
 		}
 		roleValue := defaultRoleValue(binding.RoleValue)
 		domain := roleBindingDomain(binding.OrganizationId, roleValue)
-		uc.AddDomainUserRoles(binding.UserId, domain, []string{roleValue})
+		if _, err := e.AddNamedGroupingPolicy(UserToRole, binding.UserId, roleValue, domain); err != nil {
+			return err
+		}
 	}
 	for _, role := range req.Roles {
-		uc.syncRolePolicies(role)
+		if err := buildRolePolicies(e, role); err != nil {
+			return err
+		}
 	}
+	return nil
+}
+
+func buildRolePolicies(e *casbin.SyncedEnforcer, role *v1.PolicyRole) error {
+	if role == nil || role.Value == "" || !role.Status {
+		return nil
+	}
+	domain := roleDomain(role)
+	for _, resource := range role.Resources {
+		if resource == nil || resource.Type == "" || resource.Value == "" {
+			continue
+		}
+		policyType := policyTypeOf(resource.Type)
+		if _, err := e.AddNamedPolicy(policyType, role.Value, organizationDomain(domain), resource.Value, resource.Method); err != nil {
+			return err
+		}
+	}
+	return nil
 }
