@@ -3,6 +3,7 @@ package biz
 import (
 	pb "base-server/api/gen/go/base_api/v1"
 	"base-server/internal/conf"
+	"base-server/internal/data/ent"
 	"context"
 	"github.com/casbin/casbin/v2"
 	"github.com/casbin/casbin/v2/model"
@@ -60,11 +61,11 @@ m3 = g2(r.sub, p3.sub) && g3(r.obj, p3.obj) && regexMatch(r.act, p3.act) || g(r.
 // AuthUsecase is an Auth usecase.
 type AuthUsecase struct {
 	repo BaseRepo
-	e    *casbin.Enforcer
+	e    *casbin.SyncedEnforcer
 	log  *log.Helper
 }
 
-func NewAuthUsecase(repo BaseRepo, e *casbin.Enforcer, logger log.Logger) *AuthUsecase {
+func NewAuthUsecase(repo BaseRepo, e *casbin.SyncedEnforcer, logger log.Logger) *AuthUsecase {
 	res := &AuthUsecase{
 		repo: repo,
 		e:    e,
@@ -91,15 +92,21 @@ func KeyMatch6(key1 string, key2 string) bool {
 	return util.RegexMatch(key1, "^"+key2+"$")
 }
 
-func NewEnforcer(confData *conf.Data) *casbin.Enforcer {
+func NewEnforcer(confData *conf.Data) *casbin.SyncedEnforcer {
 	//a, err := adapter.NewAdapter(confData.Database.Driver, confData.Database.Source)
-	m, _ := model.NewModelFromString(textModel)
+	m, err := model.NewModelFromString(textModel)
+	if err != nil {
+		panic(err)
+	}
 	a, err := adapter.NewAdapter(confData.Database.Driver, confData.Database.Source)
 	//a, err := NewAdapter("postgres", "user=postgres password=postgres host=127.0.0.1 port=5432 dbname=casbin")
 	if err != nil {
 		panic(err)
 	}
-	e, _ := casbin.NewEnforcer(m, a)
+	e, err := casbin.NewSyncedEnforcer(m, a)
+	if err != nil {
+		panic(err)
+	}
 	e.EnableAutoSave(true)
 
 	e.AddNamedMatchingFunc("g2", "KeyMatch6", KeyMatch6)
@@ -125,6 +132,36 @@ func (uc *AuthUsecase) HasRoleForUser(user, role string, domain string) bool {
 // id、资源、操作
 func (uc *AuthUsecase) EnforcePolicy(rvals ...interface{}) (bool, error) {
 	return uc.e.Enforce(ApiToResourceEnforceContext, rvals[0], rvals[1], rvals[2])
+}
+
+// SyncUserRoles 差量对齐单个用户的角色关系。
+// 只补缺失、只删多余，避免"先全删再补"造成用户短暂无任何角色的 403 窗口。
+func (uc *AuthUsecase) SyncUserRoles(user string, roles []string) {
+	current, err := uc.e.GetFilteredNamedGroupingPolicy(UserToRole, 0, user)
+	if err != nil {
+		uc.log.Errorf("query casbin roles of user %s failed: %v", user, err)
+		return
+	}
+	want := make(map[string]struct{}, len(roles))
+	for _, role := range roles {
+		want["role:"+role] = struct{}{}
+	}
+	for _, rule := range current {
+		if len(rule) < 2 {
+			continue
+		}
+		if _, ok := want[rule[1]]; ok {
+			continue
+		}
+		if _, err := uc.e.RemoveNamedGroupingPolicy(UserToRole, rule[0], rule[1]); err != nil {
+			uc.log.Errorf("remove stale casbin role %s -> %s failed: %v", rule[0], rule[1], err)
+		}
+	}
+	for role := range want {
+		if _, err := uc.e.AddNamedGroupingPolicy(UserToRole, user, role); err != nil {
+			uc.log.Errorf("add casbin role %s -> %s failed: %v", user, role, err)
+		}
+	}
 }
 
 // AddUserRoles 用户添加角色
@@ -397,50 +434,153 @@ func (uc *AuthUsecase) DelDataPolicy(typeStr, dataGroup, method string) {
 
 // generateAuthPolicy 重新生成 casbin 权限
 func (uc *AuthUsecase) generateAuthPolicy() {
-	// 获取api资源数据
 	ctx := context.Background()
 	apiList, _, err := uc.repo.GetApiList(ctx, &pb.GetApiPageParams{})
 	if err != nil {
-		uc.log.Error(err)
+		uc.log.Errorf("generate casbin policy aborted, load api list failed: %v", err)
+		return
 	}
+	userList, _, err := uc.repo.GetUserList(ctx, 0, &pb.GetUserParams{Role: -1})
+	if err != nil {
+		uc.log.Errorf("generate casbin policy aborted, load user list failed: %v", err)
+		return
+	}
+	roleList, err := uc.repo.GetAllRoleList(ctx, &pb.RolePageParams{Status: 1})
+	if err != nil {
+		uc.log.Errorf("generate casbin policy aborted, load role list failed: %v", err)
+		return
+	}
+
+	// 读取阶段：先算出每个用户的期望角色，全部成功后再写。
+	expectedRoles := make(map[string][]string, len(userList))
+	liveUsers := make(map[string]struct{}, len(userList))
+	for _, user := range userList {
+		uid := user.ID.String()
+		liveUsers[uid] = struct{}{}
+		roles := make([]string, 0, len(user.Edges.Roles))
+		for _, role := range user.Edges.Roles {
+			roles = append(roles, role.Value)
+		}
+		if len(roles) == 0 {
+			roles = []string{"default"}
+		}
+		expectedRoles[uid] = roles
+	}
+
+	// 写入阶段：g2 与 p2/p 均按差量对齐，避免先删后加的中间态和失败丢权限。
 	for _, api := range apiList {
 		uc.AddApiToGroup(api.Path, api.ResourcesGroup)
 	}
-
-	// 获取所有的资源生成资源组（暂无）
-
-	// 为所有用户生成角色
-	// 获取所有用户及其用户拥有的角色
-	userList, _, err := uc.repo.GetUserList(ctx, 0, &pb.GetUserParams{})
-	if err != nil {
-		uc.log.Error(err)
+	for uid, roles := range expectedRoles {
+		uc.SyncUserRoles(uid, roles)
 	}
-	for _, user := range userList {
-		if user.Edges.Roles != nil {
-			if len(user.Edges.Roles) > 0 {
-				role := user.Edges.Roles[0].Value
-				uc.AddUserRoles(user.ID.String(), []string{role})
-			}
-		} else {
-			uc.AddUserRoles(user.ID.String(), []string{"default"})
-		}
-	}
-
-	// 将角色和资源绑定成权限
-	// 获取所有的角色以及角色绑的资源信息
-	roleList, err := uc.repo.GetAllRoleList(ctx, &pb.RolePageParams{Status: 1})
-	if err != nil {
-		uc.log.Error(err)
-	}
+	uc.removeOrphanUserRoles(liveUsers)
 	for _, role := range roleList {
-		if role.Edges.Resource != nil {
-			for _, resource := range role.Edges.Resource {
-				uc.AddPolicy(role.Value, resource.Type, resource.Value, resource.Method)
-			}
-		}
+		uc.SyncRolePolicies(role.Value, desiredRoleRules(role))
 	}
 
 	uc.ensureBuiltinSiteMessageApiGroups()
+}
+
+// desiredRoleRules 汇总单个角色期望的 casbin 规则，key 为资源类型（"api" 走 p2，其它走 p）。
+func desiredRoleRules(role *ent.Role) map[string][][]string {
+	rules := map[string][][]string{}
+	seen := map[string]struct{}{}
+	addRule := func(typeStr, value, method string) {
+		rule := []string{"role:" + role.Value, typeStr + ":" + value, method}
+		key := typeStr + "\x00" + strings.Join(rule, "\x00")
+		if _, ok := seen[key]; ok {
+			return
+		}
+		seen[key] = struct{}{}
+		rules[typeStr] = append(rules[typeStr], rule)
+	}
+	for _, resource := range role.Edges.Resource {
+		if resource == nil {
+			continue
+		}
+		addRule(resource.Type, resource.Value, resource.Method)
+	}
+	for _, api := range role.Edges.API {
+		if api == nil {
+			continue
+		}
+		addRule("api", api.ResourcesGroup, api.Method)
+	}
+	return rules
+}
+
+// SyncRolePolicies 差量对齐某个角色的权限规则。
+// desired 的 key 为资源类型（"api" 走 p2，其它走 p）。
+// 只删多余、只补缺失，不会让角色出现"权限全空"的中间态。
+func (uc *AuthUsecase) SyncRolePolicies(roleValue string, desired map[string][][]string) {
+	for _, policyType := range []string{PolicyUserToData, PolicyUserToApi} {
+		want := make(map[string][]string)
+		for typeStr, rules := range desired {
+			if policyTypeOf(typeStr) != policyType {
+				continue
+			}
+			for _, rule := range rules {
+				want[strings.Join(rule, "\x00")] = rule
+			}
+		}
+		current, err := uc.e.GetFilteredNamedPolicy(policyType, 0, "role:"+roleValue)
+		if err != nil {
+			uc.log.Errorf("query casbin policy of role %s failed: %v", roleValue, err)
+			continue
+		}
+		for _, rule := range current {
+			if _, ok := want[strings.Join(rule, "\x00")]; ok {
+				continue
+			}
+			if _, err := uc.e.RemoveNamedPolicy(policyType, rule); err != nil {
+				uc.log.Errorf("remove stale casbin policy %v failed: %v", rule, err)
+			}
+		}
+		for _, rule := range want {
+			ok, err := uc.e.HasNamedPolicy(policyType, rule)
+			if err != nil {
+				uc.log.Errorf("check casbin policy %v failed: %v", rule, err)
+				continue
+			}
+			if ok {
+				continue
+			}
+			if _, err := uc.e.AddNamedPolicy(policyType, rule); err != nil {
+				uc.log.Errorf("add casbin policy %v failed: %v", rule, err)
+			}
+		}
+	}
+}
+
+func policyTypeOf(typeStr string) string {
+	if typeStr == "api" {
+		return PolicyUserToApi
+	}
+	return PolicyUserToData
+}
+
+// removeOrphanUserRoles 清理已被删除用户的 g 规则，保留角色继承规则。
+func (uc *AuthUsecase) removeOrphanUserRoles(liveUsers map[string]struct{}) {
+	rules, err := uc.e.GetNamedGroupingPolicy(UserToRole)
+	if err != nil {
+		uc.log.Errorf("query casbin user roles failed: %v", err)
+		return
+	}
+	for _, rule := range rules {
+		if len(rule) < 2 {
+			continue
+		}
+		if strings.HasPrefix(rule[0], "role:") {
+			continue
+		}
+		if _, ok := liveUsers[rule[0]]; ok {
+			continue
+		}
+		if _, err := uc.e.RemoveNamedGroupingPolicy(UserToRole, rule[0], rule[1]); err != nil {
+			uc.log.Errorf("remove orphan casbin role %v failed: %v", rule, err)
+		}
+	}
 }
 
 func (uc *AuthUsecase) ensureBuiltinSiteMessageApiGroups() {

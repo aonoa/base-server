@@ -34,7 +34,7 @@ func NewWhiteListMatcher() selector.MatchFunc {
 }
 
 // MiddlewareAuth Jwt Auth.
-func MiddlewareAuth(ac *conf.Auth, e *casbin.Enforcer, logger log.Logger) middleware2.Middleware {
+func MiddlewareAuth(ac *conf.Auth, e *casbin.SyncedEnforcer, logger log.Logger) middleware2.Middleware {
 	return selector.Server(
 		jwt.Server(
 			func(token *jwt2.Token) (interface{}, error) {
@@ -49,7 +49,7 @@ func MiddlewareAuth(ac *conf.Auth, e *casbin.Enforcer, logger log.Logger) middle
 	).Match(NewWhiteListMatcher()).Build()
 }
 
-func MiddlewareCasbin(e *casbin.Enforcer, logger log.Logger) middleware2.Middleware {
+func MiddlewareCasbin(e *casbin.SyncedEnforcer, logger log.Logger) middleware2.Middleware {
 	log := log.NewHelper(logger)
 	//enforceContext := casbin.EnforceContext{RType: "r", PType: "p2", EType: "e", MType: "m2"}
 	return func(handler middleware2.Handler) middleware2.Handler {

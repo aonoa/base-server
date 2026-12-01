@@ -20,7 +20,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, ac *conf.Auth, e *casbin.Enforcer,
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, e *casbin.SyncedEnforcer,
 	repo biz.BaseRepo,
 	base *service.BaseService,
 	logger log.Logger) *http.Server {

@@ -1175,25 +1175,46 @@ func (uc *BaseUsecase) AddRole(ctx context.Context, req *pb.RoleListItem) error 
 		return err
 	}
 
-	allResource, err := role.QueryResource().All(ctx)
+	rulesMap, err := uc.roleCasbinRules(ctx, role)
 	if err != nil {
 		return err
 	}
-	// # 获取角色绑定的菜单，将菜单绑定的权限添加到对应角色（这里可以分类，然后分批插入提高性能）
-	rulesMap := map[string][][]string{}
-	for _, resource := range allResource {
-		rulesMap[resource.Type] = append(rulesMap[resource.Type], []string{
-			"role:" + role.Value,
-			resource.Type + ":" + resource.Value,
-			resource.Method,
-		})
-		//uc.auth.AddPolicy(role.Value, resource.Type, resource.Value, resource.Method)
-	}
-	for key, value := range rulesMap {
-		uc.auth.AddPolicies(key, value)
-	}
+	uc.auth.SyncRolePolicies(role.Value, rulesMap)
 
 	return nil
+}
+
+// roleCasbinRules 汇总角色关联的 API 接口和资源组，生成 Casbin 授权规则。
+func (uc *BaseUsecase) roleCasbinRules(ctx context.Context, role *ent.Role) (map[string][][]string, error) {
+	rulesMap := map[string][][]string{}
+	seen := map[string]struct{}{}
+	addRule := func(typeStr, value, method string) {
+		key := typeStr + "\x00" + value + "\x00" + method
+		if _, ok := seen[key]; ok {
+			return
+		}
+		seen[key] = struct{}{}
+		rulesMap[typeStr] = append(rulesMap[typeStr], []string{
+			"role:" + role.Value,
+			typeStr + ":" + value,
+			method,
+		})
+	}
+	apis, err := role.QueryAPI().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, api := range apis {
+		addRule("api", api.ResourcesGroup, api.Method)
+	}
+	resources, err := role.QueryResource().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, resource := range resources {
+		addRule(resource.Type, resource.Value, resource.Method)
+	}
+	return rulesMap, nil
 }
 
 // DelRole 删除角色
@@ -1243,32 +1264,17 @@ func (uc *BaseUsecase) UpdateRole(ctx context.Context, req *pb.RoleListItem) err
 		return err
 	}
 
-	// 删除旧资源权限
-	uc.auth.DelRoleData(oldRole.Value)
-
-	// 更新casbin权限
+	// 更新casbin权限：角色值变化时先迁移 g/p/p2 中的旧角色名
 	if oldRole.Value != newRole.Value {
 		uc.auth.UpdateRole(oldRole.Value, newRole.Value)
 	}
 
-	// 不止是角色值变化，还有角色关联的资源的变化
-	allResource, err := newRole.QueryResource().All(ctx)
+	// 按新角色关联的资源差量对齐，避免先删后加造成的权限空窗
+	rulesMap, err := uc.roleCasbinRules(ctx, newRole)
 	if err != nil {
 		return err
 	}
-	// # 获取角色绑定的菜单，将菜单绑定的权限添加到对应角色（这里可以分类，然后分批插入提高性能）
-	rulesMap := map[string][][]string{}
-	for _, resource := range allResource {
-		rulesMap[resource.Type] = append(rulesMap[resource.Type], []string{
-			"role:" + newRole.Value,
-			resource.Type + ":" + resource.Value,
-			resource.Method,
-		})
-		//uc.auth.AddPolicy(role.Value, resource.Type, resource.Value, resource.Method)
-	}
-	for key, value := range rulesMap {
-		uc.auth.AddPolicies(key, value)
-	}
+	uc.auth.SyncRolePolicies(newRole.Value, rulesMap)
 
 	return nil
 }
@@ -1442,12 +1448,15 @@ func (uc *BaseUsecase) AddUser(ctx context.Context, req *pb.UserListItem) (*pb.U
 	if err != nil {
 		return nil, err
 	}
-	// 更新 casbin 权限
+	// 更新 casbin 权限：新用户没有历史规则，差量对齐同样适用；未分配角色时兜底 default。
 	var roles []string
 	for _, role := range roleList {
 		roles = append(roles, role.Value)
 	}
-	uc.auth.AddUserRoles(user.ID.String(), roles)
+	if len(roles) == 0 {
+		roles = append(roles, "default")
+	}
+	uc.auth.SyncUserRoles(user.ID.String(), roles)
 
 	return &pb.UserListItem{
 		Id:         user.ID.String(),
@@ -1471,13 +1480,15 @@ func (uc *BaseUsecase) UpdateUser(ctx context.Context, req *pb.UserListItem) err
 	if err != nil {
 		return err
 	}
-	// 更新 casbin 权限
-	uc.auth.DelUser(uid.String())
+	// 差量对齐 casbin 角色关系：只补缺失、只删多余，避免用户零角色窗口。
 	var roles []string
 	for _, role := range roleList {
 		roles = append(roles, role.Value)
 	}
-	uc.auth.AddUserRoles(uid.String(), roles)
+	if len(roles) == 0 {
+		roles = append(roles, "default")
+	}
+	uc.auth.SyncUserRoles(uid.String(), roles)
 	return nil
 }
 

@@ -83,3 +83,10 @@ SELECT last_value FROM pg_sequences WHERE schemaname = 'public' AND sequencename
 ALTER SEQUENCE casbin_rules_id_seq RESTART WITH {max_id + 1};
 ALTER SEQUENCE casbin_rules_id_seq RESTART WITH 10001;
 ```
+
+升级到包含并发权限修复的版本后，需在应用启动过一次、`casbin_rules` 与 `sys_user` 已存在时执行一次去重与唯一索引迁移：
+
+```bash
+psql -h <host> -p <port> -U postgres -d <db> -v ON_ERROR_STOP=1 \
+     -f deploy/migrations/20261127_casbin_rules_dedup.sql
+```
