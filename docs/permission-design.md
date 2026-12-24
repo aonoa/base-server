@@ -124,6 +124,8 @@ data_scope_dept_ids: custom_depts 时使用的部门 ID 集合
 
 `data_scope` 不参与网关接口放行，由业务服务在接口放行后转换为数据查询条件。
 
+当前落地范围见 [`data-permission.md`](./data-permission.md)：`admin` 是角色/部门范围解析源，`user` 在用户列表与用户资料写入口执行过滤和拒绝；角色范围按当前组织解析，多个角色取并集，未知/缺失范围 fail-closed。跨服务范围 RPC 使用调用方 JWT，不加入免鉴权白名单。
+
 ### 3.3 `organization_id`
 
 `organization_id` 当前用于承载当前组织 ID，由前端通过请求头 `x-organization-id` 传给 gateway，再由 gateway 传入 `auth.CheckAuthorization`，最终作为 Casbin domain。

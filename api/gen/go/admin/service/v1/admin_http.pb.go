@@ -23,6 +23,7 @@ const _ = http.SupportPackageIsVersion1
 const OperationAdminServiceAddApi = "/api.admin.service.v1.AdminService/AddApi"
 const OperationAdminServiceAddDept = "/api.admin.service.v1.AdminService/AddDept"
 const OperationAdminServiceAddOrganization = "/api.admin.service.v1.AdminService/AddOrganization"
+const OperationAdminServiceAddOrganizationMember = "/api.admin.service.v1.AdminService/AddOrganizationMember"
 const OperationAdminServiceAddResource = "/api.admin.service.v1.AdminService/AddResource"
 const OperationAdminServiceAddRole = "/api.admin.service.v1.AdminService/AddRole"
 const OperationAdminServiceCreateMenu = "/api.admin.service.v1.AdminService/CreateMenu"
@@ -73,6 +74,7 @@ type AdminServiceHTTPServer interface {
 	AddApi(context.Context, *ApiListItem) (*ApiListItem, error)
 	AddDept(context.Context, *DeptListItem) (*DeptListItem, error)
 	AddOrganization(context.Context, *OrganizationItem) (*OrganizationItem, error)
+	AddOrganizationMember(context.Context, *AddOrganizationMemberRequest) (*OrganizationMemberItem, error)
 	AddResource(context.Context, *ResourceListItem) (*ResourceListItem, error)
 	AddRole(context.Context, *RoleListItem) (*RoleListItem, error)
 	CreateMenu(context.Context, *SysMenuListItem) (*emptypb.Empty, error)
@@ -148,6 +150,7 @@ func RegisterAdminServiceHTTPServer(s *http.Server, srv AdminServiceHTTPServer) 
 	r.DELETE("/admin-api/v1/organizations/{id}", _AdminService_DelOrganization0_HTTP_Handler(srv))
 	r.GET("/admin-api/v1/organizations/{organization_id}/members", _AdminService_GetOrganizationMembers0_HTTP_Handler(srv))
 	r.PUT("/admin-api/v1/organizations/{organization_id}/members", _AdminService_SaveOrganizationMembers0_HTTP_Handler(srv))
+	r.POST("/admin-api/v1/organizations/{organization_id}/members/{user_id}", _AdminService_AddOrganizationMember0_HTTP_Handler(srv))
 	r.GET("/admin-api/v1/organizations/{organization_id}/permission-scope", _AdminService_GetOrganizationPermissionScope0_HTTP_Handler(srv))
 	r.PUT("/admin-api/v1/organizations/{organization_id}/permission-scope", _AdminService_SaveOrganizationPermissionScope0_HTTP_Handler(srv))
 	r.GET("/admin-api/v1/permission-catalog/current", _AdminService_GetCurrentPermissionCatalog0_HTTP_Handler(srv))
@@ -747,6 +750,31 @@ func _AdminService_SaveOrganizationMembers0_HTTP_Handler(srv AdminServiceHTTPSer
 	}
 }
 
+func _AdminService_AddOrganizationMember0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in AddOrganizationMemberRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAdminServiceAddOrganizationMember)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.AddOrganizationMember(ctx, req.(*AddOrganizationMemberRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*OrganizationMemberItem)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _AdminService_GetOrganizationPermissionScope0_HTTP_Handler(srv AdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in GetOrganizationPermissionScopeRequest
@@ -1211,6 +1239,7 @@ type AdminServiceHTTPClient interface {
 	AddApi(ctx context.Context, req *ApiListItem, opts ...http.CallOption) (rsp *ApiListItem, err error)
 	AddDept(ctx context.Context, req *DeptListItem, opts ...http.CallOption) (rsp *DeptListItem, err error)
 	AddOrganization(ctx context.Context, req *OrganizationItem, opts ...http.CallOption) (rsp *OrganizationItem, err error)
+	AddOrganizationMember(ctx context.Context, req *AddOrganizationMemberRequest, opts ...http.CallOption) (rsp *OrganizationMemberItem, err error)
 	AddResource(ctx context.Context, req *ResourceListItem, opts ...http.CallOption) (rsp *ResourceListItem, err error)
 	AddRole(ctx context.Context, req *RoleListItem, opts ...http.CallOption) (rsp *RoleListItem, err error)
 	CreateMenu(ctx context.Context, req *SysMenuListItem, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
@@ -1297,6 +1326,19 @@ func (c *AdminServiceHTTPClientImpl) AddOrganization(ctx context.Context, in *Or
 	pattern := "/admin-api/v1/organizations"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAdminServiceAddOrganization))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *AdminServiceHTTPClientImpl) AddOrganizationMember(ctx context.Context, in *AddOrganizationMemberRequest, opts ...http.CallOption) (*OrganizationMemberItem, error) {
+	var out OrganizationMemberItem
+	pattern := "/admin-api/v1/organizations/{organization_id}/members/{user_id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAdminServiceAddOrganizationMember))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

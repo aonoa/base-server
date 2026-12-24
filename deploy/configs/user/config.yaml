@@ -19,3 +19,6 @@ auth:
     - /api.user.service.v1.UserService/ValidateUserAuth
     - /api.user.service.v1.UserService/GetUserAuthInfo
     - /api.user.service.v1.UserService/ListUserAuthBindings
+services:
+  admin:
+    grpc_endpoint: admin:9030

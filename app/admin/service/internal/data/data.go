@@ -766,6 +766,12 @@ func (r *adminRepo) GetUserDeptBinding(ctx context.Context, userID string, organ
 		Only(ctx)
 }
 
+func (r *adminRepo) ListUserDeptBindings(ctx context.Context, organizationID string) ([]*ent.UserDeptMembership, error) {
+	return r.data.db.UserDeptMembership.Query().
+		Where(userdeptmembership.OrganizationIDEQ(strings.TrimSpace(organizationID))).
+		All(ctx)
+}
+
 func (r *adminRepo) UpsertUserDeptBinding(ctx context.Context, userID string, organizationID string, deptID int64) (*ent.UserDeptMembership, error) {
 	userID = strings.TrimSpace(userID)
 	organizationID = strings.TrimSpace(organizationID)
@@ -1141,13 +1147,6 @@ func (r *adminRepo) SaveOrganizationMembers(ctx context.Context, organizationID 
 		}
 	}()
 
-	query := tx.UserOrganization.Delete().Where(userorganization.OrganizationIDEQ(organizationID))
-	if len(normalizedUserIDs) > 0 {
-		query = query.Where(userorganization.UserIDNotIn(normalizedUserIDs...))
-	}
-	if _, err := query.Exec(ctx); err != nil {
-		return nil, err
-	}
 	existing, err := tx.UserOrganization.Query().
 		Where(userorganization.OrganizationIDEQ(organizationID)).
 		All(ctx)
@@ -1157,6 +1156,65 @@ func (r *adminRepo) SaveOrganizationMembers(ctx context.Context, organizationID 
 	existingUserIDs := make(map[string]struct{}, len(existing))
 	for _, item := range existing {
 		existingUserIDs[item.UserID] = struct{}{}
+	}
+	normalizedUserIDSet := make(map[string]struct{}, len(normalizedUserIDs))
+	for _, userID := range normalizedUserIDs {
+		normalizedUserIDSet[userID] = struct{}{}
+	}
+	for _, item := range existing {
+		if item == nil {
+			continue
+		}
+		if _, keep := normalizedUserIDSet[item.UserID]; keep {
+			continue
+		}
+		if _, err := tx.UserRoleBinding.Delete().Where(
+			userrolebinding.UserIDEQ(item.UserID),
+			userrolebinding.OrganizationIDEQ(organizationID),
+		).Exec(ctx); err != nil {
+			return nil, err
+		}
+		if _, err := tx.UserDeptMembership.Delete().Where(
+			userdeptmembership.UserIDEQ(item.UserID),
+			userdeptmembership.OrganizationIDEQ(organizationID),
+		).Exec(ctx); err != nil {
+			return nil, err
+		}
+		if _, err := tx.UserOrganization.Delete().Where(
+			userorganization.OrganizationIDEQ(organizationID),
+			userorganization.UserIDEQ(item.UserID),
+		).Exec(ctx); err != nil {
+			return nil, err
+		}
+		if item.IsPrimary && organizationID != defaultOrganizationID {
+			if _, err := tx.UserOrganization.Update().
+				Where(userorganization.UserIDEQ(item.UserID)).
+				SetIsPrimary(false).
+				Save(ctx); err != nil {
+				return nil, err
+			}
+			defaultMembership, err := tx.UserOrganization.Query().Where(
+				userorganization.UserIDEQ(item.UserID),
+				userorganization.OrganizationIDEQ(defaultOrganizationID),
+			).Only(ctx)
+			if ent.IsNotFound(err) {
+				if _, err := tx.UserOrganization.Create().
+					SetUserID(item.UserID).
+					SetOrganizationID(defaultOrganizationID).
+					SetStatus(true).
+					SetIsPrimary(true).
+					Save(ctx); err != nil {
+					return nil, err
+				}
+			} else if err != nil {
+				return nil, err
+			} else if _, err := tx.UserOrganization.UpdateOneID(defaultMembership.ID).
+				SetStatus(true).
+				SetIsPrimary(true).
+				Save(ctx); err != nil {
+				return nil, err
+			}
+		}
 	}
 	for _, userID := range normalizedUserIDs {
 		if _, ok := existingUserIDs[userID]; ok {
@@ -1191,35 +1249,51 @@ func (r *adminRepo) SaveOrganizationMembers(ctx context.Context, organizationID 
 		return nil, err
 	}
 	committed = true
-	if organizationID != defaultOrganizationID {
-		normalizedUserIDSet := make(map[string]struct{}, len(normalizedUserIDs))
-		for _, userID := range normalizedUserIDs {
-			normalizedUserIDSet[userID] = struct{}{}
+	return r.organizationMembersToReply(ctx, items)
+}
+
+func (r *adminRepo) AddOrganizationMember(ctx context.Context, organizationID string, userID string, deptID int64) (*v1.OrganizationMemberItem, error) {
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_ = tx.Rollback()
 		}
-		existingMemberUserIDs := make(map[string]struct{}, len(existing))
-		for _, item := range existing {
-			if item == nil {
-				continue
-			}
-			existingMemberUserIDs[item.UserID] = struct{}{}
-		}
-		for userID := range existingMemberUserIDs {
-			if _, ok := normalizedUserIDSet[userID]; ok {
-				continue
-			}
-			currentOrganizationID, currentErr := r.GetCurrentOrganizationID(ctx, userID)
-			if currentErr != nil {
-				return nil, currentErr
-			}
-			if currentOrganizationID != organizationID {
-				continue
-			}
-			if switchErr := r.SwitchCurrentOrganization(ctx, userID, defaultOrganizationID); switchErr != nil {
-				return nil, switchErr
-			}
+	}()
+	if _, err := tx.UserOrganization.Create().
+		SetOrganizationID(organizationID).
+		SetUserID(userID).
+		SetIsPrimary(false).
+		SetStatus(true).
+		Save(ctx); err != nil {
+		return nil, err
+	}
+	if deptID > 0 {
+		if _, err := tx.UserDeptMembership.Create().
+			SetOrganizationID(organizationID).
+			SetUserID(userID).
+			SetDeptID(deptID).
+			Save(ctx); err != nil {
+			return nil, err
 		}
 	}
-	return r.organizationMembersToReply(ctx, items)
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	committed = true
+	items, err := r.ListOrganizationMembers(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	for _, item := range items {
+		if item != nil && item.UserId == userID {
+			return item, nil
+		}
+	}
+	return &v1.OrganizationMemberItem{UserId: userID}, nil
 }
 
 func (r *adminRepo) EnsureAllUsersInDefaultOrganization(ctx context.Context) error {

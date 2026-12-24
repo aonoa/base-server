@@ -12,6 +12,8 @@
   - 新增一个微服务时的目录模板、接入步骤、权限/网关/部署同步点和验证清单
 - [permission-design.md](./permission-design.md)
   - 当前平台角色、菜单、API 资源组、服务前缀解析和组织域权限设计
+- [data-permission.md](./data-permission.md)
+  - 角色数据范围解析、admin/user 服务执行边界和首阶段验证范围
 - [organization-permission-scope-design.md](./organization-permission-scope-design.md)
   - 组织域权限、全局 API 目录、组织可用范围和组织管理员越权边界的目标设计草案
 - [api-ownership.md](./api-ownership.md)

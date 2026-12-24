@@ -11,6 +11,7 @@ import (
 	"base-server/pkg/data/ent/organizationpermissionscope"
 	"base-server/pkg/data/ent/userdeptmembership"
 	"base-server/pkg/data/ent/userorganization"
+	"base-server/pkg/data/ent/userrolebinding"
 
 	"github.com/go-kratos/kratos/v2/transport"
 	_ "github.com/mattn/go-sqlite3"
@@ -359,6 +360,161 @@ func TestRemoveOrganizationDeptBindingDeletesScopedMembership(t *testing.T) {
 	}
 	if !stillExists {
 		t.Fatal("expected other organization membership to remain")
+	}
+}
+
+func TestSaveOrganizationMembersRemovesBindingsAndFallsBackToDefaultAtomically(t *testing.T) {
+	ctx := context.Background()
+	repo, client := newOrganizationTestRepo(t)
+	defer client.Close()
+
+	const organizationID = "5d76c984-7e30-4b87-8433-ff271f902489"
+	createOrganization(t, client, defaultOrganizationID, "默认组织", "default")
+	createOrganization(t, client, organizationID, "第二组织", "second")
+	repo.data.userClient = &captureUserServiceClient{getUserListReply: &userv1.GetUserListReply{
+		Items: []*userv1.UserListItem{{Id: "kept-user"}},
+	}}
+	if _, err := client.UserOrganization.Create().
+		SetUserID("removed-user").
+		SetOrganizationID(defaultOrganizationID).
+		SetStatus(true).
+		SetIsPrimary(false).
+		Save(ctx); err != nil {
+		t.Fatalf("create default membership: %v", err)
+	}
+	if _, err := client.UserOrganization.Create().
+		SetUserID("removed-user").
+		SetOrganizationID(organizationID).
+		SetStatus(true).
+		SetIsPrimary(true).
+		Save(ctx); err != nil {
+		t.Fatalf("create current membership: %v", err)
+	}
+	if _, err := client.UserOrganization.Create().
+		SetUserID("kept-user").
+		SetOrganizationID(organizationID).
+		SetStatus(true).
+		SetIsPrimary(false).
+		Save(ctx); err != nil {
+		t.Fatalf("create kept membership: %v", err)
+	}
+	if _, err := client.UserRoleBinding.Create().
+		SetUserID("removed-user").
+		SetRoleID(42).
+		SetOrganizationID(organizationID).
+		Save(ctx); err != nil {
+		t.Fatalf("create role binding: %v", err)
+	}
+	if _, err := client.UserDeptMembership.Create().
+		SetUserID("removed-user").
+		SetDeptID(101).
+		SetOrganizationID(organizationID).
+		Save(ctx); err != nil {
+		t.Fatalf("create department binding: %v", err)
+	}
+	if _, err := client.UserRoleBinding.Create().
+		SetUserID("kept-user").
+		SetRoleID(43).
+		SetOrganizationID(organizationID).
+		Save(ctx); err != nil {
+		t.Fatalf("create kept role binding: %v", err)
+	}
+	if _, err := client.UserDeptMembership.Create().
+		SetUserID("kept-user").
+		SetDeptID(102).
+		SetOrganizationID(organizationID).
+		Save(ctx); err != nil {
+		t.Fatalf("create kept department binding: %v", err)
+	}
+
+	if _, err := repo.SaveOrganizationMembers(ctx, organizationID, []string{"kept-user"}); err != nil {
+		t.Fatalf("SaveOrganizationMembers() error = %v", err)
+	}
+	removedMembershipExists, err := client.UserOrganization.Query().Where(
+		userorganization.UserIDEQ("removed-user"),
+		userorganization.OrganizationIDEQ(organizationID),
+	).Exist(ctx)
+	if err != nil {
+		t.Fatalf("query removed organization membership: %v", err)
+	}
+	if removedMembershipExists {
+		t.Error("removed organization membership still exists")
+	}
+	roleBindingExists, err := client.UserRoleBinding.Query().Where(
+		userrolebinding.UserIDEQ("removed-user"),
+		userrolebinding.OrganizationIDEQ(organizationID),
+	).Exist(ctx)
+	if err != nil {
+		t.Fatalf("query removed role binding: %v", err)
+	}
+	if roleBindingExists {
+		t.Error("removed user's role binding still exists")
+	}
+	deptBindingExists, err := client.UserDeptMembership.Query().Where(
+		userdeptmembership.UserIDEQ("removed-user"),
+		userdeptmembership.OrganizationIDEQ(organizationID),
+	).Exist(ctx)
+	if err != nil {
+		t.Fatalf("query removed department binding: %v", err)
+	}
+	if deptBindingExists {
+		t.Error("removed user's department binding still exists")
+	}
+	keptRoleBindingExists, err := client.UserRoleBinding.Query().Where(
+		userrolebinding.UserIDEQ("kept-user"),
+		userrolebinding.OrganizationIDEQ(organizationID),
+	).Exist(ctx)
+	if err != nil {
+		t.Fatalf("query kept role binding: %v", err)
+	}
+	if !keptRoleBindingExists {
+		t.Error("kept user's role binding was removed")
+	}
+	keptDeptBindingExists, err := client.UserDeptMembership.Query().Where(
+		userdeptmembership.UserIDEQ("kept-user"),
+		userdeptmembership.OrganizationIDEQ(organizationID),
+	).Exist(ctx)
+	if err != nil {
+		t.Fatalf("query kept department binding: %v", err)
+	}
+	if !keptDeptBindingExists {
+		t.Error("kept user's department binding was removed")
+	}
+	defaultMembership, err := client.UserOrganization.Query().Where(
+		userorganization.UserIDEQ("removed-user"),
+		userorganization.OrganizationIDEQ(defaultOrganizationID),
+	).Only(ctx)
+	if err != nil {
+		t.Fatalf("query default membership: %v", err)
+	}
+	if !defaultMembership.IsPrimary {
+		t.Error("removed user's default membership is not primary")
+	}
+}
+
+func TestAddOrganizationMemberWithoutDepartment(t *testing.T) {
+	ctx := context.Background()
+	repo, client := newOrganizationTestRepo(t)
+	defer client.Close()
+
+	const organizationID = "5d76c984-7e30-4b87-8433-ff271f902489"
+	createOrganization(t, client, organizationID, "第二组织", "second")
+	repo.data.userClient = &captureUserServiceClient{getUserListReply: &userv1.GetUserListReply{
+		Items: []*userv1.UserListItem{{Id: "new-user"}},
+	}}
+
+	if _, err := repo.AddOrganizationMember(ctx, organizationID, "new-user", 0); err != nil {
+		t.Fatalf("AddOrganizationMember() error = %v", err)
+	}
+	deptBindingExists, err := client.UserDeptMembership.Query().Where(
+		userdeptmembership.UserIDEQ("new-user"),
+		userdeptmembership.OrganizationIDEQ(organizationID),
+	).Exist(ctx)
+	if err != nil {
+		t.Fatalf("query department binding: %v", err)
+	}
+	if deptBindingExists {
+		t.Fatal("department binding created without a department")
 	}
 }
 

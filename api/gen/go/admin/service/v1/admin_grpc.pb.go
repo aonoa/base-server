@@ -39,6 +39,7 @@ const (
 	AdminService_ResolveRoleValues_FullMethodName                = "/api.admin.service.v1.AdminService/ResolveRoleValues"
 	AdminService_GetUserRoleBinding_FullMethodName               = "/api.admin.service.v1.AdminService/GetUserRoleBinding"
 	AdminService_ListOrganizationMemberUserIds_FullMethodName    = "/api.admin.service.v1.AdminService/ListOrganizationMemberUserIds"
+	AdminService_ResolveUserDataScope_FullMethodName             = "/api.admin.service.v1.AdminService/ResolveUserDataScope"
 	AdminService_ListUserRoleBindings_FullMethodName             = "/api.admin.service.v1.AdminService/ListUserRoleBindings"
 	AdminService_UpsertUserRoleBinding_FullMethodName            = "/api.admin.service.v1.AdminService/UpsertUserRoleBinding"
 	AdminService_DeleteUserRoleBinding_FullMethodName            = "/api.admin.service.v1.AdminService/DeleteUserRoleBinding"
@@ -51,6 +52,7 @@ const (
 	AdminService_DelOrganization_FullMethodName                  = "/api.admin.service.v1.AdminService/DelOrganization"
 	AdminService_GetOrganizationMembers_FullMethodName           = "/api.admin.service.v1.AdminService/GetOrganizationMembers"
 	AdminService_SaveOrganizationMembers_FullMethodName          = "/api.admin.service.v1.AdminService/SaveOrganizationMembers"
+	AdminService_AddOrganizationMember_FullMethodName            = "/api.admin.service.v1.AdminService/AddOrganizationMember"
 	AdminService_GetOrganizationPermissionScope_FullMethodName   = "/api.admin.service.v1.AdminService/GetOrganizationPermissionScope"
 	AdminService_SaveOrganizationPermissionScope_FullMethodName  = "/api.admin.service.v1.AdminService/SaveOrganizationPermissionScope"
 	AdminService_GetCurrentPermissionCatalog_FullMethodName      = "/api.admin.service.v1.AdminService/GetCurrentPermissionCatalog"
@@ -101,6 +103,7 @@ type AdminServiceClient interface {
 	ResolveRoleValues(ctx context.Context, in *ResolveRoleValuesRequest, opts ...grpc.CallOption) (*ResolveRoleValuesReply, error)
 	GetUserRoleBinding(ctx context.Context, in *GetUserRoleBindingRequest, opts ...grpc.CallOption) (*UserRoleBindingItem, error)
 	ListOrganizationMemberUserIds(ctx context.Context, in *ListOrganizationMemberUserIdsRequest, opts ...grpc.CallOption) (*ListOrganizationMemberUserIdsReply, error)
+	ResolveUserDataScope(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*UserDataScopeReply, error)
 	ListUserRoleBindings(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListUserRoleBindingsReply, error)
 	UpsertUserRoleBinding(ctx context.Context, in *UserRoleBindingItem, opts ...grpc.CallOption) (*UserRoleBindingItem, error)
 	DeleteUserRoleBinding(ctx context.Context, in *DeleteUserRoleBindingRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
@@ -113,6 +116,7 @@ type AdminServiceClient interface {
 	DelOrganization(ctx context.Context, in *DeleteOrganization, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	GetOrganizationMembers(ctx context.Context, in *GetOrganizationMembersRequest, opts ...grpc.CallOption) (*GetOrganizationMembersReply, error)
 	SaveOrganizationMembers(ctx context.Context, in *SaveOrganizationMembersRequest, opts ...grpc.CallOption) (*GetOrganizationMembersReply, error)
+	AddOrganizationMember(ctx context.Context, in *AddOrganizationMemberRequest, opts ...grpc.CallOption) (*OrganizationMemberItem, error)
 	GetOrganizationPermissionScope(ctx context.Context, in *GetOrganizationPermissionScopeRequest, opts ...grpc.CallOption) (*OrganizationPermissionScopeReply, error)
 	SaveOrganizationPermissionScope(ctx context.Context, in *SaveOrganizationPermissionScopeRequest, opts ...grpc.CallOption) (*OrganizationPermissionScopeReply, error)
 	GetCurrentPermissionCatalog(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*OrganizationPermissionCatalogReply, error)
@@ -338,6 +342,16 @@ func (c *adminServiceClient) ListOrganizationMemberUserIds(ctx context.Context, 
 	return out, nil
 }
 
+func (c *adminServiceClient) ResolveUserDataScope(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*UserDataScopeReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserDataScopeReply)
+	err := c.cc.Invoke(ctx, AdminService_ResolveUserDataScope_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *adminServiceClient) ListUserRoleBindings(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListUserRoleBindingsReply, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListUserRoleBindingsReply)
@@ -452,6 +466,16 @@ func (c *adminServiceClient) SaveOrganizationMembers(ctx context.Context, in *Sa
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetOrganizationMembersReply)
 	err := c.cc.Invoke(ctx, AdminService_SaveOrganizationMembers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *adminServiceClient) AddOrganizationMember(ctx context.Context, in *AddOrganizationMemberRequest, opts ...grpc.CallOption) (*OrganizationMemberItem, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrganizationMemberItem)
+	err := c.cc.Invoke(ctx, AdminService_AddOrganizationMember_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -731,6 +755,7 @@ type AdminServiceServer interface {
 	ResolveRoleValues(context.Context, *ResolveRoleValuesRequest) (*ResolveRoleValuesReply, error)
 	GetUserRoleBinding(context.Context, *GetUserRoleBindingRequest) (*UserRoleBindingItem, error)
 	ListOrganizationMemberUserIds(context.Context, *ListOrganizationMemberUserIdsRequest) (*ListOrganizationMemberUserIdsReply, error)
+	ResolveUserDataScope(context.Context, *emptypb.Empty) (*UserDataScopeReply, error)
 	ListUserRoleBindings(context.Context, *emptypb.Empty) (*ListUserRoleBindingsReply, error)
 	UpsertUserRoleBinding(context.Context, *UserRoleBindingItem) (*UserRoleBindingItem, error)
 	DeleteUserRoleBinding(context.Context, *DeleteUserRoleBindingRequest) (*emptypb.Empty, error)
@@ -743,6 +768,7 @@ type AdminServiceServer interface {
 	DelOrganization(context.Context, *DeleteOrganization) (*emptypb.Empty, error)
 	GetOrganizationMembers(context.Context, *GetOrganizationMembersRequest) (*GetOrganizationMembersReply, error)
 	SaveOrganizationMembers(context.Context, *SaveOrganizationMembersRequest) (*GetOrganizationMembersReply, error)
+	AddOrganizationMember(context.Context, *AddOrganizationMemberRequest) (*OrganizationMemberItem, error)
 	GetOrganizationPermissionScope(context.Context, *GetOrganizationPermissionScopeRequest) (*OrganizationPermissionScopeReply, error)
 	SaveOrganizationPermissionScope(context.Context, *SaveOrganizationPermissionScopeRequest) (*OrganizationPermissionScopeReply, error)
 	GetCurrentPermissionCatalog(context.Context, *emptypb.Empty) (*OrganizationPermissionCatalogReply, error)
@@ -835,6 +861,9 @@ func (UnimplementedAdminServiceServer) GetUserRoleBinding(context.Context, *GetU
 func (UnimplementedAdminServiceServer) ListOrganizationMemberUserIds(context.Context, *ListOrganizationMemberUserIdsRequest) (*ListOrganizationMemberUserIdsReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListOrganizationMemberUserIds not implemented")
 }
+func (UnimplementedAdminServiceServer) ResolveUserDataScope(context.Context, *emptypb.Empty) (*UserDataScopeReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ResolveUserDataScope not implemented")
+}
 func (UnimplementedAdminServiceServer) ListUserRoleBindings(context.Context, *emptypb.Empty) (*ListUserRoleBindingsReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListUserRoleBindings not implemented")
 }
@@ -870,6 +899,9 @@ func (UnimplementedAdminServiceServer) GetOrganizationMembers(context.Context, *
 }
 func (UnimplementedAdminServiceServer) SaveOrganizationMembers(context.Context, *SaveOrganizationMembersRequest) (*GetOrganizationMembersReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SaveOrganizationMembers not implemented")
+}
+func (UnimplementedAdminServiceServer) AddOrganizationMember(context.Context, *AddOrganizationMemberRequest) (*OrganizationMemberItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AddOrganizationMember not implemented")
 }
 func (UnimplementedAdminServiceServer) GetOrganizationPermissionScope(context.Context, *GetOrganizationPermissionScopeRequest) (*OrganizationPermissionScopeReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetOrganizationPermissionScope not implemented")
@@ -1309,6 +1341,24 @@ func _AdminService_ListOrganizationMemberUserIds_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AdminService_ResolveUserDataScope_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).ResolveUserDataScope(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_ResolveUserDataScope_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).ResolveUserDataScope(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AdminService_ListUserRoleBindings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
@@ -1521,6 +1571,24 @@ func _AdminService_SaveOrganizationMembers_Handler(srv interface{}, ctx context.
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AdminServiceServer).SaveOrganizationMembers(ctx, req.(*SaveOrganizationMembersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AdminService_AddOrganizationMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddOrganizationMemberRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).AddOrganizationMember(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_AddOrganizationMember_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).AddOrganizationMember(ctx, req.(*AddOrganizationMemberRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2059,6 +2127,10 @@ var AdminService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AdminService_ListOrganizationMemberUserIds_Handler,
 		},
 		{
+			MethodName: "ResolveUserDataScope",
+			Handler:    _AdminService_ResolveUserDataScope_Handler,
+		},
+		{
 			MethodName: "ListUserRoleBindings",
 			Handler:    _AdminService_ListUserRoleBindings_Handler,
 		},
@@ -2105,6 +2177,10 @@ var AdminService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SaveOrganizationMembers",
 			Handler:    _AdminService_SaveOrganizationMembers_Handler,
+		},
+		{
+			MethodName: "AddOrganizationMember",
+			Handler:    _AdminService_AddOrganizationMember_Handler,
 		},
 		{
 			MethodName: "GetOrganizationPermissionScope",

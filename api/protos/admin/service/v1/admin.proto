@@ -110,6 +110,8 @@ service AdminService {
 
   rpc ListOrganizationMemberUserIds(ListOrganizationMemberUserIdsRequest) returns (ListOrganizationMemberUserIdsReply);
 
+  rpc ResolveUserDataScope(google.protobuf.Empty) returns (UserDataScopeReply);
+
   rpc ListUserRoleBindings(google.protobuf.Empty) returns (ListUserRoleBindingsReply) {
     option (google.api.http) = {
       get: "/admin-api/v1/user-role-bindings"
@@ -183,6 +185,13 @@ service AdminService {
   rpc SaveOrganizationMembers(SaveOrganizationMembersRequest) returns (GetOrganizationMembersReply) {
     option (google.api.http) = {
       put: "/admin-api/v1/organizations/{organization_id}/members"
+      body: "*"
+    };
+  }
+
+  rpc AddOrganizationMember(AddOrganizationMemberRequest) returns (OrganizationMemberItem) {
+    option (google.api.http) = {
+      post: "/admin-api/v1/organizations/{organization_id}/members/{user_id}"
       body: "*"
     };
   }
@@ -387,6 +396,12 @@ message GetOrganizationMembersReply {
 message SaveOrganizationMembersRequest {
   string organization_id = 1;
   repeated string user_ids = 2;
+}
+
+message AddOrganizationMemberRequest {
+  string organization_id = 1;
+  string user_id = 2;
+  string dept_id = 3;
 }
 
 message GetOrganizationPermissionScopeRequest {
@@ -639,6 +654,13 @@ message ListOrganizationMemberUserIdsRequest {
 message ListOrganizationMemberUserIdsReply {
   string organization_id = 1;
   repeated string user_ids = 2;
+}
+
+message UserDataScopeReply {
+  string organization_id = 1;
+  bool all = 2;
+  repeated string user_ids = 3;
+  repeated int64 dept_ids = 4;
 }
 
 message UserRoleBindingItem {

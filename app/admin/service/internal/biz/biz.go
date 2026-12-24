@@ -50,6 +50,7 @@ type AdminRepo interface {
 	ListOrganizationMembers(context.Context, string) ([]*v1.OrganizationMemberItem, error)
 	ListOrganizationMemberUserIDs(context.Context, string, bool) ([]string, error)
 	SaveOrganizationMembers(context.Context, string, []string) ([]*v1.OrganizationMemberItem, error)
+	AddOrganizationMember(context.Context, string, string, int64) (*v1.OrganizationMemberItem, error)
 	EnsureAllUsersInDefaultOrganization(context.Context) error
 	EnsureUserInDefaultOrganization(context.Context, string) error
 	ListUserOrganizations(context.Context, string) ([]*ent.UserOrganization, error)
@@ -90,6 +91,7 @@ type AdminRepo interface {
 	DelDept(context.Context, int64) error
 	GetDeptLeafsChildren(context.Context, int64) ([]*ent.Dept, error)
 	GetDeptById(context.Context, int64) (*ent.Dept, error)
+	ListUserDeptBindings(context.Context, string) ([]*ent.UserDeptMembership, error)
 	RemoveDeptBindings(context.Context, int64) error
 	CreateSysLog(context.Context, *ent.SysLogRecord) error
 	GetSysLogList(context.Context, *v1.GetSysLogListParams) ([]*ent.SysLogRecord, int64, error)
@@ -212,6 +214,9 @@ func (uc *AdminUsecase) GetUserRoleBinding(ctx context.Context, req *v1.GetUserR
 	if err != nil {
 		return nil, err
 	}
+	if err := uc.validateUserInDataScope(ctx, organizationID, req.GetUserId()); err != nil {
+		return nil, err
+	}
 	items, err := uc.repo.GetUserRoleBindings(ctx, req.UserId, organizationID)
 	if err != nil {
 		return nil, err
@@ -246,10 +251,56 @@ func (uc *AdminUsecase) ListOrganizationMemberUserIds(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	scope, err := uc.resolveDataScope(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	userIDs, err = uc.filterUserIDsByDataScope(ctx, userIDs, organizationID, scope)
+	if err != nil {
+		return nil, err
+	}
 	return &v1.ListOrganizationMemberUserIdsReply{
 		OrganizationId: organizationID,
 		UserIds:        userIDs,
 	}, nil
+}
+
+func (uc *AdminUsecase) ResolveUserDataScope(ctx context.Context) (*v1.UserDataScopeReply, error) {
+	organizationID, err := uc.resolveOrganizationID(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	scope, err := uc.resolveDataScope(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	res := &v1.UserDataScopeReply{OrganizationId: organizationID, All: scope.all}
+	if scope.all {
+		return res, nil
+	}
+	bindings, err := uc.repo.ListUserDeptBindings(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	userIDs := make(map[string]struct{}, len(scope.userIDs))
+	for userID := range scope.userIDs {
+		userIDs[userID] = struct{}{}
+	}
+	for _, binding := range bindings {
+		if binding == nil || !scope.allowsDept(binding.DeptID) {
+			continue
+		}
+		userIDs[binding.UserID] = struct{}{}
+	}
+	for userID := range userIDs {
+		res.UserIds = append(res.UserIds, userID)
+	}
+	for deptID := range scope.deptIDs {
+		res.DeptIds = append(res.DeptIds, deptID)
+	}
+	sort.Strings(res.UserIds)
+	sort.Slice(res.DeptIds, func(i, j int) bool { return res.DeptIds[i] < res.DeptIds[j] })
+	return res, nil
 }
 
 func (uc *AdminUsecase) ListUserRoleBindings(ctx context.Context) (*v1.ListUserRoleBindingsReply, error) {
@@ -257,8 +308,26 @@ func (uc *AdminUsecase) ListUserRoleBindings(ctx context.Context) (*v1.ListUserR
 	if err != nil {
 		return nil, err
 	}
+	actorUserID := strings.TrimSpace(authx.UserID(ctx))
+	currentOrganizationID := ""
+	if actorUserID != "" {
+		currentOrganizationID, err = uc.repo.GetCurrentOrganizationID(ctx, actorUserID)
+		if err != nil {
+			return nil, err
+		}
+	}
 	res := &v1.ListUserRoleBindingsReply{Items: make([]*v1.UserRoleBindingItem, 0, len(list))}
 	for _, item := range list {
+		if actorUserID != "" && item != nil && item.OrganizationID == currentOrganizationID {
+			if err := uc.validateUserInDataScope(ctx, currentOrganizationID, item.UserID); err != nil {
+				if strings.Contains(err.Error(), "outside data scope") {
+					continue
+				}
+				return nil, err
+			}
+		} else if actorUserID != "" {
+			continue
+		}
 		res.Items = append(res.Items, userRoleBindingToReply(item))
 	}
 	return res, nil
@@ -270,6 +339,9 @@ func (uc *AdminUsecase) UpsertUserRoleBinding(ctx context.Context, req *v1.UserR
 		return nil, err
 	}
 	if err := uc.ensureUserOrganizationMember(ctx, req.GetUserId(), organizationID); err != nil {
+		return nil, err
+	}
+	if err := uc.validateUserInDataScope(ctx, organizationID, req.GetUserId()); err != nil {
 		return nil, err
 	}
 	roleIDs, err := uc.normalizeUserRoleBindingIDs(ctx, normalizeRoleIDs(req.RoleIds, req.RoleId))
@@ -311,6 +383,9 @@ func (uc *AdminUsecase) DeleteUserRoleBinding(ctx context.Context, req *v1.Delet
 	if err != nil {
 		return err
 	}
+	if err := uc.validateUserInDataScope(ctx, organizationID, req.GetUserId()); err != nil {
+		return err
+	}
 	if err := uc.repo.DeleteUserRoleBinding(ctx, req.UserId, organizationID); err != nil {
 		return err
 	}
@@ -324,6 +399,9 @@ func (uc *AdminUsecase) DeleteUserRoleBinding(ctx context.Context, req *v1.Delet
 func (uc *AdminUsecase) GetUserDeptBinding(ctx context.Context, req *v1.GetUserDeptBindingRequest) (*v1.UserDeptBindingItem, error) {
 	organizationID, err := uc.resolveOrganizationID(ctx, req.GetOrganizationId())
 	if err != nil {
+		return nil, err
+	}
+	if err := uc.validateUserInDataScope(ctx, organizationID, req.GetUserId()); err != nil {
 		return nil, err
 	}
 	item, err := uc.repo.GetUserDeptBinding(ctx, req.GetUserId(), organizationID)
@@ -352,6 +430,9 @@ func (uc *AdminUsecase) UpsertUserDeptBinding(ctx context.Context, req *v1.UserD
 		return nil, err
 	}
 	if deptID == 0 {
+		if err := uc.validateUserInDataScope(ctx, organizationID, req.GetUserId()); err != nil {
+			return nil, err
+		}
 		if err := uc.repo.DeleteUserDeptBinding(ctx, req.GetUserId(), organizationID); err != nil {
 			return nil, err
 		}
@@ -367,6 +448,20 @@ func (uc *AdminUsecase) UpsertUserDeptBinding(ctx context.Context, req *v1.UserD
 	if err := validateDeptParentOrganization(deptItem, organizationID); err != nil {
 		return nil, fmt.Errorf("department does not belong to organization")
 	}
+	scope, err := uc.resolveDataScope(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	currentBinding, currentErr := uc.repo.GetUserDeptBinding(ctx, req.GetUserId(), organizationID)
+	if currentErr != nil && !ent.IsNotFound(currentErr) {
+		return nil, currentErr
+	}
+	if currentBinding != nil && !scope.allowsUser(req.GetUserId(), deptIDFromBinding(currentBinding)) {
+		return nil, fmt.Errorf("user is outside data scope")
+	}
+	if !scope.allowsDept(deptID) {
+		return nil, fmt.Errorf("department is outside data scope")
+	}
 	item, err := uc.repo.UpsertUserDeptBinding(ctx, req.GetUserId(), organizationID, deptID)
 	if err != nil {
 		return nil, err
@@ -377,6 +472,9 @@ func (uc *AdminUsecase) UpsertUserDeptBinding(ctx context.Context, req *v1.UserD
 func (uc *AdminUsecase) DeleteUserDeptBinding(ctx context.Context, req *v1.DeleteUserDeptBindingRequest) error {
 	organizationID, err := uc.resolveOrganizationID(ctx, req.GetOrganizationId())
 	if err != nil {
+		return err
+	}
+	if err := uc.validateUserInDataScope(ctx, organizationID, req.GetUserId()); err != nil {
 		return err
 	}
 	return uc.repo.DeleteUserDeptBinding(ctx, req.GetUserId(), organizationID)
@@ -567,10 +665,15 @@ func (uc *AdminUsecase) GetOrganizationMembers(ctx context.Context, req *v1.GetO
 	if err != nil {
 		return nil, err
 	}
+	items, err = uc.filterOrganizationMembers(ctx, id, items)
+	if err != nil {
+		return nil, err
+	}
 	return &v1.GetOrganizationMembersReply{Items: items, Total: int64(len(items))}, nil
 }
 
 func (uc *AdminUsecase) SaveOrganizationMembers(ctx context.Context, req *v1.SaveOrganizationMembersRequest) (*v1.GetOrganizationMembersReply, error) {
+	userIDs := req.GetUserIds()
 	id, err := uc.resolveOrganizationID(ctx, req.GetOrganizationId())
 	if err != nil {
 		return nil, err
@@ -578,6 +681,13 @@ func (uc *AdminUsecase) SaveOrganizationMembers(ctx context.Context, req *v1.Sav
 	defaultOrganizationID, err := uc.repo.GetDefaultOrganizationID(ctx)
 	if err != nil {
 		return nil, err
+	}
+	scope, err := uc.resolveDataScope(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if id == defaultOrganizationID && !scope.all {
+		return nil, fmt.Errorf("default organization membership can only be managed with all data scope")
 	}
 	if id == defaultOrganizationID {
 		if err := uc.repo.EnsureAllUsersInDefaultOrganization(ctx); err != nil {
@@ -589,26 +699,101 @@ func (uc *AdminUsecase) SaveOrganizationMembers(ctx context.Context, req *v1.Sav
 		if err != nil {
 			return nil, err
 		}
-		removedUserIDs := diffRemovedOrganizationMembers(existingMembers, req.UserIds)
-		for _, userID := range removedUserIDs {
-			if err := uc.repo.RemoveOrganizationRoleBindings(ctx, userID, id); err != nil {
+		requestedUserIDs := normalizeUserIDs(req.GetUserIds())
+		requestedSet := make(map[string]struct{}, len(requestedUserIDs))
+		for _, userID := range requestedUserIDs {
+			requestedSet[userID] = struct{}{}
+		}
+		hiddenUserIDs := make([]string, 0)
+		for _, member := range existingMembers {
+			if member == nil {
+				continue
+			}
+			allowed, err := uc.userInDataScope(ctx, scope, member.UserId, id)
+			if err != nil {
 				return nil, err
 			}
-			if err := uc.repo.RemoveOrganizationDeptBinding(ctx, userID, id); err != nil {
-				return nil, err
+			if !allowed {
+				if _, exists := requestedSet[member.UserId]; exists {
+					delete(requestedSet, member.UserId)
+				}
+				hiddenUserIDs = append(hiddenUserIDs, member.UserId)
 			}
 		}
+		for _, userID := range requestedUserIDs {
+			if _, exists := requestedSet[userID]; !exists {
+				continue
+			}
+			allowed, err := uc.userInDataScope(ctx, scope, userID, id)
+			if err != nil {
+				return nil, err
+			}
+			if !allowed {
+				return nil, fmt.Errorf("new organization member requires a department within data scope")
+			}
+		}
+		mergedUserIDs := mergeHiddenOrganizationMemberIDs(requestedUserIDs, hiddenUserIDs)
+		userIDs = mergedUserIDs
 	}
-	items, err := uc.repo.SaveOrganizationMembers(ctx, id, req.UserIds)
+	items, err := uc.repo.SaveOrganizationMembers(ctx, id, userIDs)
+	snapshotErr := uc.RegisterPermissionSnapshot(ctx)
+	if err != nil {
+		if snapshotErr != nil {
+			return nil, fmt.Errorf("save organization members: %w; permission snapshot refresh failed: %v", err, snapshotErr)
+		}
+		return nil, err
+	}
+	if snapshotErr != nil {
+		return nil, snapshotErr
+	}
+	return &v1.GetOrganizationMembersReply{Items: items, Total: int64(len(items))}, nil
+}
+
+func (uc *AdminUsecase) AddOrganizationMember(ctx context.Context, req *v1.AddOrganizationMemberRequest) (*v1.OrganizationMemberItem, error) {
+	organizationID, err := uc.resolveOrganizationID(ctx, req.GetOrganizationId())
 	if err != nil {
 		return nil, err
 	}
-	if id != defaultOrganizationID {
-		if err := uc.RegisterPermissionSnapshot(ctx); err != nil {
+	scope, err := uc.resolveDataScope(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	belongs, err := uc.repo.UserBelongsToOrganization(ctx, req.GetUserId(), organizationID)
+	if err != nil {
+		return nil, err
+	}
+	if belongs {
+		return nil, fmt.Errorf("user is already a member of organization")
+	}
+	if _, err := uc.repo.GetUserAuthInfo(ctx, req.GetUserId()); err != nil {
+		return nil, err
+	}
+	deptIDValue := strings.TrimSpace(req.GetDeptId())
+	if deptIDValue == "" && !scope.all {
+		return nil, fmt.Errorf("department is required within restricted data scope")
+	}
+	var deptID int64
+	if deptIDValue != "" {
+		deptID, err = parseDeptID(deptIDValue)
+		if err != nil {
 			return nil, err
 		}
+		deptItem, err := uc.repo.GetDeptById(ctx, deptID)
+		if err != nil {
+			return nil, err
+		}
+		if deptItem.OrganizationID != organizationID {
+			return nil, fmt.Errorf("department does not belong to organization")
+		}
+		if !scope.all && !scope.allowsDept(deptID) {
+			return nil, fmt.Errorf("department is outside data scope")
+		}
 	}
-	return &v1.GetOrganizationMembersReply{Items: items, Total: int64(len(items))}, nil
+	item, err := uc.repo.AddOrganizationMember(ctx, organizationID, req.GetUserId(), deptID)
+	if err != nil {
+		return nil, err
+	}
+	return item, nil
 }
 
 func (uc *AdminUsecase) GetOrganizationPermissionScope(ctx context.Context, req *v1.GetOrganizationPermissionScopeRequest) (*v1.OrganizationPermissionScopeReply, error) {
@@ -875,6 +1060,9 @@ func (uc *AdminUsecase) UpdateRole(ctx context.Context, req *v1.RoleListItem) (*
 	if before.Value != "root" && req.GetValue() == "root" {
 		return nil, fmt.Errorf("role cannot be upgraded to root")
 	}
+	if err := uc.validateRoleMembersInDataScope(ctx, roleID, req.GetOrganizationId()); err != nil {
+		return nil, err
+	}
 	if err := uc.validateRolePermissionScope(ctx, req.GetOrganizationId(), req.GetPermissions(), req.GetApiPermissions()); err != nil {
 		return nil, err
 	}
@@ -910,7 +1098,13 @@ func (uc *AdminUsecase) DelRole(ctx context.Context, roleID string) error {
 	if err != nil {
 		return err
 	}
+	if _, err := uc.resolveOrganizationID(ctx, before.OrganizationID); err != nil {
+		return err
+	}
 	if _, err := uc.repo.GetRole(ctx, id); err != nil {
+		return err
+	}
+	if err := uc.validateRoleMembersInDataScope(ctx, id, before.OrganizationID); err != nil {
 		return err
 	}
 	if err := uc.repo.DelRole(ctx, id); err != nil {
@@ -1067,6 +1261,19 @@ func (uc *AdminUsecase) GetDeptList(ctx context.Context, req *v1.GetDeptListPara
 	if err != nil {
 		return nil, err
 	}
+	scope, err := uc.resolveDataScope(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	if !scope.all {
+		filtered := make([]*ent.Dept, 0, len(deptList))
+		for _, item := range deptList {
+			if item != nil && scope.allowsDept(item.ID) {
+				filtered = append(filtered, item)
+			}
+		}
+		deptList = filtered
+	}
 	forest := make([]*deptNode, 0)
 	for _, dept := range deptList {
 		if dept.ID == 0 {
@@ -1088,6 +1295,14 @@ func (uc *AdminUsecase) AddDept(ctx context.Context, req *v1.DeptListItem) (*v1.
 	if err := uc.ensureDeptParentInOrganization(ctx, req.GetPid(), organizationID); err != nil {
 		return nil, err
 	}
+	scope, err := uc.resolveDataScope(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	parentID, _ := parseDeptID(req.GetPid())
+	if !scope.all && !scope.allowsDept(parentID) {
+		return nil, fmt.Errorf("parent department is outside data scope")
+	}
 	req.OrganizationId = organizationID
 	dept, err := uc.repo.AddDept(ctx, req)
 	if err != nil {
@@ -1101,17 +1316,38 @@ func (uc *AdminUsecase) UpdateDept(ctx context.Context, req *v1.DeptListItem) (*
 	if err != nil {
 		return nil, err
 	}
+	currentDept, err := uc.repo.GetDeptById(ctx, deptID)
+	if err != nil {
+		return nil, err
+	}
 	if req.GetOrganizationId() == "" {
-		dept, err := uc.repo.GetDeptById(ctx, deptID)
-		if err != nil {
-			return nil, err
-		}
-		req.OrganizationId = dept.OrganizationID
-	} else if _, err := uc.resolveOrganizationID(ctx, req.GetOrganizationId()); err != nil {
+		req.OrganizationId = currentDept.OrganizationID
+	}
+	if _, err := uc.resolveOrganizationID(ctx, req.GetOrganizationId()); err != nil {
 		return nil, err
 	}
 	organizationID := req.GetOrganizationId()
+	if currentDept.OrganizationID != organizationID {
+		return nil, fmt.Errorf("department organization cannot be changed")
+	}
+	if err := uc.validateDepartmentSubtreeInDataScope(ctx, organizationID, deptID); err != nil {
+		return nil, err
+	}
 	if err := uc.ensureDeptParentInOrganization(ctx, req.GetPid(), organizationID); err != nil {
+		return nil, err
+	}
+	parentID, _ := parseDeptID(req.GetPid())
+	if parentID == deptID {
+		return nil, fmt.Errorf("department cannot be its own parent")
+	}
+	departments, err := uc.repo.GetDeptList(ctx, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	if containsInt64(departmentSubtreeIDs([]int64{deptID}, departments), parentID) {
+		return nil, fmt.Errorf("department cannot be moved under its descendant")
+	}
+	if err := uc.validateDepartmentInDataScope(ctx, organizationID, parentID); err != nil && parentID > 0 {
 		return nil, err
 	}
 	dept, err := uc.repo.UpdateDept(ctx, deptID, req)
@@ -1128,6 +1364,15 @@ func (uc *AdminUsecase) DelDept(ctx context.Context, deptID string) error {
 	}
 	dept, err := uc.repo.GetDeptById(ctx, id)
 	if err != nil {
+		return err
+	}
+	if _, err := uc.resolveOrganizationID(ctx, dept.OrganizationID); err != nil {
+		return err
+	}
+	if err := uc.validateDepartmentSubtreeInDataScope(ctx, dept.OrganizationID, id); err != nil {
+		return err
+	}
+	if err := uc.validateDepartmentUsersInDataScope(ctx, dept.OrganizationID, id); err != nil {
 		return err
 	}
 	for {

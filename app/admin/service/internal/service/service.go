@@ -51,6 +51,10 @@ func (s *AdminService) ListOrganizationMemberUserIds(ctx context.Context, req *v
 	return s.uc.ListOrganizationMemberUserIds(ctx, req)
 }
 
+func (s *AdminService) ResolveUserDataScope(ctx context.Context, req *emptypb.Empty) (*v1.UserDataScopeReply, error) {
+	return s.uc.ResolveUserDataScope(ctx)
+}
+
 func (s *AdminService) ListUserRoleBindings(ctx context.Context, req *emptypb.Empty) (*v1.ListUserRoleBindingsReply, error) {
 	return s.uc.ListUserRoleBindings(ctx)
 }
@@ -97,6 +101,10 @@ func (s *AdminService) GetOrganizationMembers(ctx context.Context, req *v1.GetOr
 
 func (s *AdminService) SaveOrganizationMembers(ctx context.Context, req *v1.SaveOrganizationMembersRequest) (*v1.GetOrganizationMembersReply, error) {
 	return s.uc.SaveOrganizationMembers(ctx, req)
+}
+
+func (s *AdminService) AddOrganizationMember(ctx context.Context, req *v1.AddOrganizationMemberRequest) (*v1.OrganizationMemberItem, error) {
+	return s.uc.AddOrganizationMember(ctx, req)
 }
 
 func (s *AdminService) GetOrganizationPermissionScope(ctx context.Context, req *v1.GetOrganizationPermissionScopeRequest) (*v1.OrganizationPermissionScopeReply, error) {

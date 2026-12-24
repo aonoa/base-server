@@ -543,6 +543,35 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.admin.service.v1.GetOrganizationMembersReply'
+    /admin-api/v1/organizations/{organizationId}/members/{userId}:
+        post:
+            tags:
+                - AdminService
+            operationId: AdminService_AddOrganizationMember
+            parameters:
+                - name: organizationId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.admin.service.v1.AddOrganizationMemberRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.admin.service.v1.OrganizationMemberItem'
     /admin-api/v1/organizations/{organizationId}/permission-catalog:
         get:
             tags:
@@ -1412,6 +1441,15 @@ paths:
                     content: {}
 components:
     schemas:
+        api.admin.service.v1.AddOrganizationMemberRequest:
+            type: object
+            properties:
+                organizationId:
+                    type: string
+                userId:
+                    type: string
+                deptId:
+                    type: string
         api.admin.service.v1.ApiListItem:
             type: object
             properties:

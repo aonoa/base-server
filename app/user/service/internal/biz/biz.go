@@ -3,9 +3,11 @@ package biz
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 
+	adminv1 "base-server/api/gen/go/admin/service/v1"
 	v1 "base-server/api/gen/go/user/service/v1"
 	"base-server/pkg/data/ent"
 	"github.com/google/uuid"
@@ -17,7 +19,8 @@ var ProviderSet = wire.NewSet(NewUserUsecase)
 
 type UserRepo interface {
 	FindUserByID(context.Context, *uuid.UUID) (*ent.User, error)
-	GetUserList(context.Context, *v1.GetUserParams) ([]*ent.User, int64, error)
+	GetUserList(context.Context, *v1.GetUserParams, []string) ([]*ent.User, int64, error)
+	GetUserDataScope(context.Context) (*adminv1.UserDataScopeReply, error)
 	AddUser(context.Context, *v1.UserListItem) (*ent.User, error)
 	UpdateUser(context.Context, *uuid.UUID, *v1.UserListItem) (*ent.User, error)
 	DeleteByID(context.Context, *uuid.UUID) error
@@ -35,6 +38,9 @@ func NewUserUsecase(repo UserRepo) *UserUsecase {
 }
 
 func (uc *UserUsecase) GetUserInfo(ctx context.Context, userID string) (*v1.GetUserInfoReply, error) {
+	if err := uc.ensureUserInDataScope(ctx, userID); err != nil {
+		return nil, err
+	}
 	uid, err := uuid.Parse(userID)
 	if err != nil {
 		return nil, err
@@ -60,7 +66,15 @@ func (uc *UserUsecase) GetUserInfo(ctx context.Context, userID string) (*v1.GetU
 }
 
 func (uc *UserUsecase) GetUserList(ctx context.Context, req *v1.GetUserParams) (*v1.GetUserListReply, error) {
-	userList, count, err := uc.repo.GetUserList(ctx, req)
+	scope, err := uc.repo.GetUserDataScope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var allowedUserIDs []string
+	if !scope.GetAll() {
+		allowedUserIDs = append([]string{}, scope.GetUserIds()...)
+	}
+	userList, count, err := uc.repo.GetUserList(ctx, req, allowedUserIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -85,6 +99,9 @@ func (uc *UserUsecase) GetUserList(ctx context.Context, req *v1.GetUserParams) (
 }
 
 func (uc *UserUsecase) AddUser(ctx context.Context, req *v1.UserListItem) (*v1.UserListItem, error) {
+	if err := uc.ensureDepartmentInDataScope(ctx, req.GetDept()); err != nil {
+		return nil, err
+	}
 	user, err := uc.repo.AddUser(ctx, req)
 	if err != nil {
 		return nil, err
@@ -101,6 +118,14 @@ func (uc *UserUsecase) AddUser(ctx context.Context, req *v1.UserListItem) (*v1.U
 }
 
 func (uc *UserUsecase) UpdateUser(ctx context.Context, req *v1.UserListItem) error {
+	if err := uc.ensureUserInDataScope(ctx, req.GetId()); err != nil {
+		return err
+	}
+	if req.GetDept() != "" {
+		if err := uc.ensureDepartmentInDataScope(ctx, req.GetDept()); err != nil {
+			return err
+		}
+	}
 	uid, err := uuid.Parse(req.Id)
 	if err != nil {
 		return err
@@ -110,11 +135,50 @@ func (uc *UserUsecase) UpdateUser(ctx context.Context, req *v1.UserListItem) err
 }
 
 func (uc *UserUsecase) DelUser(ctx context.Context, userID string) error {
+	if err := uc.ensureUserInDataScope(ctx, userID); err != nil {
+		return err
+	}
 	uid, err := uuid.Parse(userID)
 	if err != nil {
 		return err
 	}
 	return uc.repo.DeleteByID(ctx, &uid)
+}
+
+func (uc *UserUsecase) ensureUserInDataScope(ctx context.Context, userID string) error {
+	scope, err := uc.repo.GetUserDataScope(ctx)
+	if err != nil {
+		return err
+	}
+	if scope.GetAll() {
+		return nil
+	}
+	for _, allowedUserID := range scope.GetUserIds() {
+		if allowedUserID == userID {
+			return nil
+		}
+	}
+	return fmt.Errorf("user is outside data scope")
+}
+
+func (uc *UserUsecase) ensureDepartmentInDataScope(ctx context.Context, deptID string) error {
+	scope, err := uc.repo.GetUserDataScope(ctx)
+	if err != nil {
+		return err
+	}
+	if scope.GetAll() {
+		return nil
+	}
+	deptID = strings.TrimSpace(deptID)
+	if deptID == "" {
+		return fmt.Errorf("department is required within restricted data scope")
+	}
+	for _, allowedDeptID := range scope.GetDeptIds() {
+		if deptID == fmt.Sprint(allowedDeptID) {
+			return nil
+		}
+	}
+	return fmt.Errorf("department is outside data scope")
 }
 
 func (uc *UserUsecase) IsUserExist(ctx context.Context, req *v1.IsUserExistsRequest) (bool, error) {
@@ -129,6 +193,9 @@ func (uc *UserUsecase) IsUserExist(ctx context.Context, req *v1.IsUserExistsRequ
 }
 
 func (uc *UserUsecase) ChangePassword(ctx context.Context, userID, passwordOld, passwordNew string) error {
+	if err := uc.ensureUserInDataScope(ctx, userID); err != nil {
+		return err
+	}
 	uid, err := uuid.Parse(userID)
 	if err != nil {
 		return err

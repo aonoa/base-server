@@ -10,6 +10,7 @@ message Bootstrap {
   Data data = 2;
   Auth auth = 3;
   Logger logger = 4;
+  Services services = 5;
 }
 
 message Server {
@@ -45,6 +46,13 @@ message Data {
 message Auth {
   string api_key = 1;
   repeated string whitelist = 2;
+}
+
+message Services {
+  message Admin {
+    string grpc_endpoint = 1;
+  }
+  Admin admin = 1;
 }
 
 message Logger {

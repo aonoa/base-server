@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	v1 "base-server/api/gen/go/admin/service/v1"
+	userv1 "base-server/api/gen/go/user/service/v1"
 	"base-server/pkg/authx"
 	"base-server/pkg/data/ent"
 
@@ -383,6 +384,69 @@ func TestSaveOrganizationMembersRejectsCrossOrganizationForNonRoot(t *testing.T)
 	}
 }
 
+func TestAddOrganizationMemberRequiresDepartmentOnlyForRestrictedScope(t *testing.T) {
+	tests := []struct {
+		name           string
+		ctx            context.Context
+		organizationID string
+		repo           *addOrganizationMemberTestRepo
+		deptID         string
+		wantErr        bool
+		wantSavedDept  int64
+	}{
+		{
+			name:           "all scope without department",
+			ctx:            context.Background(),
+			organizationID: "default-org",
+			repo:           &addOrganizationMemberTestRepo{defaultOrganizationID: "default-org"},
+		},
+		{
+			name:           "restricted scope requires department",
+			ctx:            testUserContext("actor-a"),
+			organizationID: "org-a",
+			repo: &addOrganizationMemberTestRepo{
+				defaultOrganizationID: "default-org",
+				currentOrganizationID: "org-a",
+				roles:                 []*ent.Role{{DataScope: dataScopeSelfDept}},
+				actorDept:             &ent.UserDeptMembership{DeptID: 10},
+				departments:           []*ent.Dept{{ID: 10, OrganizationID: "org-a"}},
+			},
+			wantErr: true,
+		},
+		{
+			name:           "restricted scope accepts department in scope",
+			ctx:            testUserContext("actor-a"),
+			organizationID: "org-a",
+			repo: &addOrganizationMemberTestRepo{
+				defaultOrganizationID: "default-org",
+				currentOrganizationID: "org-a",
+				roles:                 []*ent.Role{{DataScope: dataScopeSelfDept}},
+				actorDept:             &ent.UserDeptMembership{DeptID: 10},
+				departments:           []*ent.Dept{{ID: 10, OrganizationID: "org-a"}},
+			},
+			deptID:        "10",
+			wantSavedDept: 10,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			uc := NewAdminUsecase(test.repo, log.NewStdLogger(io.Discard))
+			_, err := uc.AddOrganizationMember(test.ctx, &v1.AddOrganizationMemberRequest{
+				OrganizationId: test.organizationID,
+				UserId:         "new-user",
+				DeptId:         test.deptID,
+			})
+			if (err != nil) != test.wantErr {
+				t.Fatalf("AddOrganizationMember() error = %v, wantErr %v", err, test.wantErr)
+			}
+			if err == nil && test.repo.addedDeptID != test.wantSavedDept {
+				t.Fatalf("saved department id = %d, want %d", test.repo.addedDeptID, test.wantSavedDept)
+			}
+		})
+	}
+}
+
 func TestGetRoleListRejectsCrossOrganizationForNonRoot(t *testing.T) {
 	uc := NewAdminUsecase(&organizationPermissionScopeRepo{
 		currentOrganizationID: "org-a",
@@ -547,6 +611,62 @@ type organizationPermissionScopeRepo struct {
 	organizations         map[string]*ent.Organization
 }
 
+type addOrganizationMemberTestRepo struct {
+	AdminRepo
+	defaultOrganizationID string
+	currentOrganizationID string
+	roles                 []*ent.Role
+	actorDept             *ent.UserDeptMembership
+	departments           []*ent.Dept
+	addedDeptID           int64
+}
+
+func (r *addOrganizationMemberTestRepo) GetDefaultOrganizationID(context.Context) (string, error) {
+	return r.defaultOrganizationID, nil
+}
+
+func (r *addOrganizationMemberTestRepo) GetCurrentOrganizationID(context.Context, string) (string, error) {
+	return r.currentOrganizationID, nil
+}
+
+func (r *addOrganizationMemberTestRepo) GetOrganization(_ context.Context, organizationID string) (*ent.Organization, error) {
+	return &ent.Organization{ID: organizationID}, nil
+}
+
+func (r *addOrganizationMemberTestRepo) ListUserOrganizationRoles(context.Context, string, string) ([]*ent.Role, error) {
+	return r.roles, nil
+}
+
+func (r *addOrganizationMemberTestRepo) GetUserDeptBinding(context.Context, string, string) (*ent.UserDeptMembership, error) {
+	return r.actorDept, nil
+}
+
+func (r *addOrganizationMemberTestRepo) GetDeptList(context.Context, string) ([]*ent.Dept, error) {
+	return r.departments, nil
+}
+
+func (r *addOrganizationMemberTestRepo) UserBelongsToOrganization(context.Context, string, string) (bool, error) {
+	return false, nil
+}
+
+func (r *addOrganizationMemberTestRepo) GetUserAuthInfo(context.Context, string) (*userv1.GetUserAuthInfoReply, error) {
+	return &userv1.GetUserAuthInfoReply{UserId: "new-user"}, nil
+}
+
+func (r *addOrganizationMemberTestRepo) GetDeptById(_ context.Context, deptID int64) (*ent.Dept, error) {
+	for _, item := range r.departments {
+		if item.ID == deptID {
+			return item, nil
+		}
+	}
+	return nil, &ent.NotFoundError{}
+}
+
+func (r *addOrganizationMemberTestRepo) AddOrganizationMember(_ context.Context, organizationID string, userID string, deptID int64) (*v1.OrganizationMemberItem, error) {
+	r.addedDeptID = deptID
+	return &v1.OrganizationMemberItem{UserId: userID}, nil
+}
+
 func (r *organizationPermissionScopeRepo) ListOrganizationPermissionScopes(context.Context, string) ([]*ent.OrganizationPermissionScope, error) {
 	return r.scopes, nil
 }
@@ -621,6 +741,18 @@ func (r *organizationPermissionScopeRepo) EnsureAllUsersInDefaultOrganization(co
 
 func (r *organizationPermissionScopeRepo) ListUserOrganizationRoles(context.Context, string, string) ([]*ent.Role, error) {
 	return r.userRoles, nil
+}
+
+func (r *organizationPermissionScopeRepo) GetUserDeptBinding(context.Context, string, string) (*ent.UserDeptMembership, error) {
+	return nil, nil
+}
+
+func (r *organizationPermissionScopeRepo) GetDeptList(context.Context, string) ([]*ent.Dept, error) {
+	return []*ent.Dept{}, nil
+}
+
+func (r *organizationPermissionScopeRepo) ListUserDeptBindings(context.Context, string) ([]*ent.UserDeptMembership, error) {
+	return []*ent.UserDeptMembership{}, nil
 }
 
 func (r *organizationPermissionScopeRepo) GetCurrentOrganizationID(context.Context, string) (string, error) {

@@ -19,6 +19,9 @@ auth:
     - /api.user.service.v1.UserService/ValidateUserAuth
     - /api.user.service.v1.UserService/GetUserAuthInfo
     - /api.user.service.v1.UserService/ListUserAuthBindings
+services:
+  admin:
+    grpc_endpoint: 127.0.0.1:9030
 logger:
   level: info
   filename: logs/user-service.log

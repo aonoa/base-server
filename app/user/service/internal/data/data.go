@@ -7,9 +7,11 @@ import (
 	"strings"
 
 	"ariga.io/entcache"
+	adminv1 "base-server/api/gen/go/admin/service/v1"
 	v1 "base-server/api/gen/go/user/service/v1"
 	"base-server/app/user/service/internal/biz"
 	"base-server/app/user/service/internal/conf"
+	"base-server/pkg/authx"
 	"base-server/pkg/data/ent"
 	"base-server/pkg/data/ent/migrate"
 	"base-server/pkg/data/ent/user"
@@ -22,6 +24,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/google/wire"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 // ProviderSet is data providers.
@@ -29,11 +34,13 @@ var ProviderSet = wire.NewSet(NewData, NewUserRepo)
 
 // Data .
 type Data struct {
-	db *ent.Client
+	db          *ent.Client
+	adminConn   *grpc.ClientConn
+	adminClient adminv1.AdminServiceClient
 }
 
 // NewData .
-func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
+func NewData(c *conf.Data, services *conf.Services, logger log.Logger) (*Data, func(), error) {
 	helper := log.NewHelper(logger)
 	db, err := dbsql.Open(c.Database.Driver, c.Database.Source)
 	if err != nil {
@@ -47,13 +54,21 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 	if err := migrate.Create(context.Background(), migrate.NewSchema(sqlDrv), userTables(), schema.WithForeignKeys(false)); err != nil {
 		return nil, nil, err
 	}
-	d := &Data{db: client}
+	adminConn, err := grpc.NewClient(services.Admin.GrpcEndpoint, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		_ = client.Close()
+		return nil, nil, err
+	}
+	d := &Data{db: client, adminConn: adminConn, adminClient: adminv1.NewAdminServiceClient(adminConn)}
 	if err := migrateLegacyUserPasswords(context.Background(), client, helper); err != nil {
 		helper.Errorf("failed migrating legacy user passwords: %v", err)
 	}
 	cleanup := func() {
 		helper.Info("closing the data resources")
 		_ = d.db.Close()
+		if d.adminConn != nil {
+			_ = d.adminConn.Close()
+		}
 	}
 	return d, cleanup, nil
 }
@@ -131,16 +146,49 @@ func getUserListQuery(params *v1.GetUserParams, isPage bool) func(s *sql.Selecto
 	}
 }
 
-func (r *userRepo) GetUserList(ctx context.Context, req *v1.GetUserParams) ([]*ent.User, int64, error) {
+func (r *userRepo) GetUserList(ctx context.Context, req *v1.GetUserParams, allowedUserIDs []string) ([]*ent.User, int64, error) {
+	ids, err := parseAllowedUserIDs(allowedUserIDs)
+	if err != nil {
+		return nil, 0, err
+	}
 	query := r.data.db.User.Query()
+	if allowedUserIDs != nil {
+		if len(ids) == 0 {
+			return []*ent.User{}, 0, nil
+		}
+		query.Where(user.IDIn(ids...))
+	}
 	query.Modify(getUserListQuery(req, true))
 	res, err := query.All(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
 	queryCount := r.data.db.User.Query()
+	if allowedUserIDs != nil {
+		queryCount.Where(user.IDIn(ids...))
+	}
 	count, err := queryCount.Modify(getUserListQuery(req, false)).Count(ctx)
 	return res, int64(count), err
+}
+
+func parseAllowedUserIDs(userIDs []string) ([]uuid.UUID, error) {
+	if userIDs == nil {
+		return nil, nil
+	}
+	ids := make([]uuid.UUID, 0, len(userIDs))
+	for _, userID := range userIDs {
+		id, err := uuid.Parse(userID)
+		if err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
+}
+
+func (r *userRepo) GetUserDataScope(ctx context.Context) (*adminv1.UserDataScopeReply, error) {
+	ctx = authx.ForwardAuthorizationContext(ctx)
+	return r.data.adminClient.ResolveUserDataScope(ctx, &emptypb.Empty{})
 }
 
 func (r *userRepo) AddUser(ctx context.Context, req *v1.UserListItem) (*ent.User, error) {
